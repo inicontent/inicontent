@@ -940,7 +940,7 @@ export default {
 			subtitle: "Des prix simples et transparents, sans frais cachés.",
 			databaseStorageLabel: "Stockage de la base de données (GB)",
 			assetStorageLabel: "Stockage des fichiers (GB)",
-			basePlan: "Plan de base",
+			basePlan: "Inicontent",
 			additionalStorage: "Stockage supplémentaire",
 			totalMonthly: "Total mensuel",
 			subscribeNow: "S'abonner",

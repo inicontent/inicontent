@@ -932,7 +932,7 @@ export default {
 			subtitle: "Precios simples y transparentes sin cargos ocultos.",
 			databaseStorageLabel: "Almacenamiento de base de datos (GB)",
 			assetStorageLabel: "Almacenamiento de archivos (GB)",
-			basePlan: "Plan base",
+			basePlan: "Inicontent",
 			additionalStorage: "Almacenamiento adicional",
 			totalMonthly: "Total mensual",
 			subscribeNow: "Suscribirse ahora",

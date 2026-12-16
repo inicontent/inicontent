@@ -939,7 +939,7 @@ export default {
 			subtitle: "أسعار بسيطة وواضحة بلا رسوم خفية.",
 			databaseStorageLabel: "تخزين قاعدة البيانات (GB)",
 			assetStorageLabel: "تخزين الملفات (GB)",
-			basePlan: "الخطة الأساسية",
+			basePlan: "Inicontent",
 			additionalStorage: "تخزين إضافي",
 			totalMonthly: "الإجمالي الشهري",
 			subscribeNow: "اشترك الآن",
