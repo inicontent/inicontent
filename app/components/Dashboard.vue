@@ -188,8 +188,7 @@ async function ensureRegionSession() {
 	regionSessionReady.value = false;
 	const expectedCode = selection.value?.code;
 	const ok = await regionSession.establish();
-	if (selection.value?.code === expectedCode)
-		regionSessionReady.value = ok;
+	if (selection.value?.code === expectedCode) regionSessionReady.value = ok;
 	return ok;
 }
 

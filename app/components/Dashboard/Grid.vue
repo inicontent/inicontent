@@ -170,9 +170,11 @@ const fetchDashboards = async () => {
 onMounted(fetchDashboards);
 
 function getDashboardUrl(id?: string | number) {
-	const base = route.params.database || (database.value?.slug === "inicontent" && route.path === "/admin")
-		? tenantPath(modelValue.value.slug ?? "")
-		: "";
+	const base =
+		route.params.database ||
+		(database.value?.slug === "inicontent" && route.path === "/admin")
+			? tenantPath(modelValue.value.slug ?? "")
+			: "";
 	return `${base}/admin/dashboards/${id}`;
 }
 
