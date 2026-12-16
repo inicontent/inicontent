@@ -88,7 +88,7 @@ export function buildTableListProjection(
 
 function labelKeys(table: Table | undefined): string[] {
 	if (!table) return [];
-	const flat = flattenSchema(table.schema) as Field[];
+	const flat = flattenSchema(table.schema ?? []) as Field[];
 	const ids = [
 		...String(table.label ?? "").matchAll(/@([a-zA-Z0-9_]+)\.(\d+)|@(\d+)/g),
 	].map((match) => Number(match[2] ?? match[3]));

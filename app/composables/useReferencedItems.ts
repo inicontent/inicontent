@@ -35,8 +35,8 @@ let runtime:
 	| {
 			config: ReturnType<typeof useRuntimeConfig>;
 			database: Ref<Database | undefined>;
-			sessionID: Ref<string | null>;
-			language: Ref<string | null>;
+			sessionID: ReturnType<typeof useScopedCookie<string>>;
+			language: ReturnType<typeof useScopedCookie<LanguagesType>>;
 	  }
 	| undefined;
 
@@ -59,7 +59,7 @@ function installLanguageListener() {
 	if (languageListenerInstalled || import.meta.server) return;
 	languageListenerInstalled = true;
 	effectScope(true).run(() => {
-		const Language = ensureRuntime().language;
+		const Language = ensureRuntime()!.language;
 		watch(Language, () => clearCacheOnLanguageChange());
 	});
 }
@@ -99,9 +99,11 @@ async function flushPending() {
 }
 
 async function fetchByIds(tableSlug: string, ids: string[]) {
-	const { config, database, sessionID, language } = ensureRuntime();
+	const { config, database, sessionID, language } = ensureRuntime()!;
 	if (!database.value?.slug) return;
-	const table = database.value.tables?.find(({ slug }) => slug === tableSlug);
+	const table = database.value.tables?.find(
+		({ slug }: { slug: string }) => slug === tableSlug,
+	);
 	const version = cacheVersion;
 	const requestedLocale = language.value;
 	const columns = buildTableListProjection(table, database.value?.tables);

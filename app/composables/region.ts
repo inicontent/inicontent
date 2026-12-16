@@ -445,7 +445,12 @@ export function parseDatabaseHostname(
 	const [label, regionLabel, extra] = host
 		.slice(0, -TENANT_HOSTNAME_SUFFIX.length)
 		.split(".");
-	if (extra !== undefined || !HOSTNAME_LABEL_PATTERN.test(label)) return null;
+	if (
+		extra !== undefined ||
+		label === undefined ||
+		!HOSTNAME_LABEL_PATTERN.test(label)
+	)
+		return null;
 	if (regionLabel !== undefined) {
 		const region = registryRegionCode(regionLabel);
 		if (!region || ["api", "s3"].includes(region)) return null;

@@ -165,7 +165,7 @@ export default defineNuxtPlugin({
 			},
 		});
 		globalThis.$fetch = appFetch;
-		(nuxtApp as { $fetch: typeof appFetch }).$fetch = appFetch;
+		(nuxtApp as unknown as { $fetch: typeof appFetch }).$fetch = appFetch;
 		// Keep the guard and the worker informed as soon as the database the user
 		// is working in is known (or changes).
 		watch(
