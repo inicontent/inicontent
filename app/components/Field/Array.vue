@@ -128,13 +128,16 @@ import {
 	NIcon,
 	NPerformantEllipsis,
 	NText,
-	NButtonGroup
+	NButtonGroup,
 } from "#components";
 
 const database = useState<Database>("database");
 const route = useRoute();
 
-const Language = useScopedCookie<LanguagesType>("language", database.value?.slug);
+const Language = useScopedCookie<LanguagesType>(
+	"language",
+	database.value?.slug,
+);
 
 const { field } = defineProps<{ field: Field }>();
 
@@ -266,12 +269,12 @@ function setColumns() {
 					h(NPerformantEllipsis, () => t(child.key)),
 					child.required
 						? h(
-							NText,
-							{
-								type: "error",
-							},
-							() => " *",
-						)
+								NText,
+								{
+									type: "error",
+								},
+								() => " *",
+							)
 						: undefined,
 				]),
 			key: child.id,
@@ -307,39 +310,39 @@ function setColumns() {
 		field.disableItemActions === true
 			? {}
 			: {
-				title: t("actions"),
-				fixed: "right",
-				align: "center",
-				width: 100,
-				key: "actions",
-				render: (_row: any, index: number) =>
-					h(NButtonGroup, () =>
-						[
-							field.itemExtraButtons ? field.itemExtraButtons(index) : null,
-							h(
-								NButton,
-								{
-									disabled:
-										typeof field.inputProps === "function"
-											? field.inputProps(index)?.disabled
-											: field.inputProps?.disabled,
+					title: t("actions"),
+					fixed: "right",
+					align: "center",
+					width: 100,
+					key: "actions",
+					render: (_row: any, index: number) =>
+						h(NButtonGroup, () =>
+							[
+								field.itemExtraButtons ? field.itemExtraButtons(index) : null,
+								h(
+									NButton,
+									{
+										disabled:
+											typeof field.inputProps === "function"
+												? field.inputProps(index)?.disabled
+												: field.inputProps?.disabled,
 
-									secondary: true,
-									circle: true,
-									size: "small",
-									type: "error",
-									onClick: () => handleDeleteItem(index),
-								},
-								{
-									icon: () =>
-										h(NIcon, () => h(Icon, { name: "tabler:trash" })),
-								},
-							),
-						]
-							.filter((i) => i !== null)
-							.flat(Infinity),
-					),
-			},
+										secondary: true,
+										circle: true,
+										size: "small",
+										type: "error",
+										onClick: () => handleDeleteItem(index),
+									},
+									{
+										icon: () =>
+											h(NIcon, () => h(Icon, { name: "tabler:trash" })),
+									},
+								),
+							]
+								.filter((i) => i !== null)
+								.flat(Infinity),
+						),
+				},
 	] as DataTableColumns<any>;
 
 	tableWidth.value = columns.value.reduce(
