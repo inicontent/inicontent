@@ -140,7 +140,7 @@ const Language = useScopedCookie<LanguagesType>(
 
 const formatDate = (date: string | Date | number) => {
 	const d = new Date(date);
-	return d.toLocaleString(Language.value, {
+	return d.toLocaleString(Language.value ?? undefined, {
 		year: "numeric",
 		month: "short",
 		day: "numeric",

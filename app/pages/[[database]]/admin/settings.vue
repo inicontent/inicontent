@@ -34,79 +34,83 @@
 						</NButton>
 					</NFlex>
 				</template>
-				<NCard v-show="$device.isMobile || activeSection === 'general'" id="general" :title="t('generalSettings')" hoverable>
-					<NForm ref="generalRef" :model="databaseCopy">
-						<FieldS v-model="databaseCopy" :schema="databaseSchema" />
-					</NForm>
-				</NCard>
-				<NCard v-show="$device.isMobile || activeSection === 'translation'" id="translation" :title="t('translationSettings')" hoverable>
-					<NForm ref="translationRef" :model="databaseCopy">
-						<FieldS v-model="databaseCopy" :schema="translationSchema" />
-					</NForm>
-				</NCard>
-				<NCard v-show="$device.isMobile || activeSection === 'compliance'" id="compliance"
-					:title="t('complianceSettings')" hoverable>
-					<NForm ref="complianceRef" :model="databaseCopy">
-						<FieldS v-model="databaseCopy" :schema="complianceSchema" />
-					</NForm>
-				</NCard>
-				<NCard v-if="canExportDatabase" v-show="$device.isMobile || activeSection === 'database-export'"
-					id="database-export" :title="t('databaseExport')" hoverable>
-					<template #header-extra>
-						<NButton v-if="exportStatus?.state === 'completed'" type="primary" secondary
-							:loading="Loading.downloadDatabaseExport" @click="downloadDatabaseExport">
-							<template #icon><NIcon><Icon name="tabler:download" /></NIcon></template>
-							{{ t("download") }}
-						</NButton>
-						<NButton v-else type="primary" secondary :disabled="exportIsActive"
-							:loading="Loading.databaseExport" @click="startDatabaseExport">
-							<template #icon><NIcon><Icon name="tabler:database-export" /></NIcon></template>
-							{{ t("startDatabaseExport") }}
-						</NButton>
-					</template>
-					<NFlex vertical>
-						<NText depth="3">{{ t("databaseExportDescription") }}</NText>
-						<NProgress v-if="exportIsActive" type="line" :percentage="exportStatus?.progress ?? 0"
-							indicator-placement="inside" processing />
-						<NText v-if="exportStatus" depth="3">
-							{{ t(`databaseExportState.${exportStatus.state}`) }}
-							<template v-if="exportStatus.totalBytes">
-									· {{ formatBytes(exportStatus.processedBytes) }} / {{ formatBytes(exportStatus.totalBytes) }}
-							</template>
-						</NText>
-						<NText v-if="exportStatus?.state === 'completed'" depth="3">
-							{{ t("databaseExportExpires", { date: new Date(exportStatus.expiresAt).toLocaleString() }) }}
-						</NText>
-						<NText v-if="exportStatus?.state === 'failed'" type="error">
-							{{ exportStatus.error || t("databaseExportFailed") }}
-						</NText>
-					</NFlex>
-				</NCard>
-				<NCard v-show="$device.isMobile || activeSection === 'email'" id="email" :title="t('emailSettings')" hoverable>
-					<NFlex align="center" :wrap="false" style="margin-bottom: 12px;">
-						<NSwitch v-model:value="useCustomSmtp" />
-						<span>{{ t("emailConfig.use_custom_smtp") }}</span>
-					</NFlex>
-					<NForm ref="emailRef" :model="emailForm">
-						<FieldS :key="emailFormKey" v-model="emailForm" :schema="emailSchema" />
-					</NForm>
-					<n-divider />
-					<NFlex align="center" justify="end">
-						<NInput v-model:value="testRecipient" :placeholder="t('testEmailRecipient')"
-							clearable style="max-width: 360px" />
-						<NButton type="primary" secondary :disabled="!isEmail(testRecipient)"
-							:loading="Loading.testEmail" @click="sendTestEmail">
-							<template #icon>
-								<NIcon><Icon name="tabler:send" /></NIcon>
-							</template>
-							{{ t("sendTestEmail") }}
-						</NButton>
-					</NFlex>
-				</NCard>
-				<NCard v-if="canManageDomains" v-show="$device.isMobile || activeSection === 'domain'"
-					id="domain" :title="t('domainUi.title')" hoverable>
-					<DomainSettings />
-				</NCard>
+				<!-- On mobile every section is visible at once; the flex stack gives
+				     the cards the vertical gap the grid otherwise lacks. -->
+				<NFlex vertical :size="12">
+					<NCard v-show="$device.isMobile || activeSection === 'general'" id="general" :title="t('generalSettings')" hoverable>
+						<NForm ref="generalRef" :model="databaseCopy">
+							<FieldS v-model="databaseCopy" :schema="databaseSchema" />
+						</NForm>
+					</NCard>
+					<NCard v-show="$device.isMobile || activeSection === 'translation'" id="translation" :title="t('translationSettings')" hoverable>
+						<NForm ref="translationRef" :model="databaseCopy">
+							<FieldS v-model="databaseCopy" :schema="translationSchema" />
+						</NForm>
+					</NCard>
+					<NCard v-show="$device.isMobile || activeSection === 'compliance'" id="compliance"
+						:title="t('complianceSettings')" hoverable>
+						<NForm ref="complianceRef" :model="databaseCopy">
+							<FieldS v-model="databaseCopy" :schema="complianceSchema" />
+						</NForm>
+					</NCard>
+					<NCard v-if="canExportDatabase" v-show="$device.isMobile || activeSection === 'database-export'"
+						id="database-export" :title="t('databaseExport')" hoverable>
+						<template #header-extra>
+							<NButton v-if="exportStatus?.state === 'completed'" type="primary" secondary
+								:loading="Loading.downloadDatabaseExport" @click="downloadDatabaseExport">
+								<template #icon><NIcon><Icon name="tabler:download" /></NIcon></template>
+								{{ t("download") }}
+							</NButton>
+							<NButton v-else type="primary" secondary :disabled="exportIsActive"
+								:loading="Loading.databaseExport" @click="startDatabaseExport">
+								<template #icon><NIcon><Icon name="tabler:database-export" /></NIcon></template>
+								{{ t("startDatabaseExport") }}
+							</NButton>
+						</template>
+						<NFlex vertical>
+							<NText depth="3">{{ t("databaseExportDescription") }}</NText>
+							<NProgress v-if="exportIsActive" type="line" :percentage="exportStatus?.progress ?? 0"
+								indicator-placement="inside" processing />
+							<NText v-if="exportStatus" depth="3">
+								{{ t(`databaseExportState.${exportStatus.state}`) }}
+								<template v-if="exportStatus.totalBytes">
+										· {{ formatBytes(exportStatus.processedBytes) }} / {{ formatBytes(exportStatus.totalBytes) }}
+								</template>
+							</NText>
+							<NText v-if="exportStatus?.state === 'completed'" depth="3">
+								{{ t("databaseExportExpires", { date: new Date(exportStatus.expiresAt).toLocaleString() }) }}
+							</NText>
+							<NText v-if="exportStatus?.state === 'failed'" type="error">
+								{{ exportStatus.error || t("databaseExportFailed") }}
+							</NText>
+						</NFlex>
+					</NCard>
+					<NCard v-show="$device.isMobile || activeSection === 'email'" id="email" :title="t('emailSettings')" hoverable>
+						<NFlex align="center" :wrap="false" style="margin-bottom: 12px;">
+							<NSwitch v-model:value="useCustomSmtp" />
+							<span>{{ t("emailConfig.use_custom_smtp") }}</span>
+						</NFlex>
+						<NForm ref="emailRef" :model="emailForm">
+							<FieldS :key="emailFormKey" v-model="emailForm" :schema="emailSchema" />
+						</NForm>
+						<n-divider />
+						<NFlex align="center" justify="end">
+							<NInput v-model:value="testRecipient" :placeholder="t('testEmailRecipient')"
+								clearable style="max-width: 360px" />
+							<NButton type="primary" secondary :disabled="!isEmail(testRecipient)"
+								:loading="Loading.testEmail" @click="sendTestEmail">
+								<template #icon>
+									<NIcon><Icon name="tabler:send" /></NIcon>
+								</template>
+								{{ t("sendTestEmail") }}
+							</NButton>
+						</NFlex>
+					</NCard>
+					<NCard v-if="canManageDomains" v-show="$device.isMobile || activeSection === 'domain'"
+						id="domain" :title="t('domainUi.title')" hoverable>
+						<DomainSettings />
+					</NCard>
+				</NFlex>
 			</NCard>
 		</NGridItem>
 		<NGridItem v-if="!$device.isMobile" span="2" style="padding-top: 58px;">

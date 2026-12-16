@@ -1,7 +1,6 @@
 /** Disposable localhost-only fixtures. No connection to a tenant or production API. */
 import { openDB } from "idb";
 import {
-	BROWSER_CONTAINMENT_VERSION,
 	migrateBrowserPersistence,
 	OFFLINE_QUEUE_DB,
 	OFFLINE_QUEUE_VERSION,
@@ -10,6 +9,7 @@ import {
 	THUMBNAIL_DB,
 	THUMBNAIL_VERSION,
 } from "../../app/composables/browserContainment";
+import { BROWSER_CONTAINMENT_VERSION } from "../../app/composables/containmentVersion";
 import { setPhiDatabase } from "../../app/composables/phiGuard";
 import {
 	loadDatabaseConfigLocally,

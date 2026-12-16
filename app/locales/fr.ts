@@ -940,7 +940,7 @@ export default {
 			subtitle: "Des prix simples et transparents, sans frais cachés.",
 			databaseStorageLabel: "Stockage de la base de données (GB)",
 			assetStorageLabel: "Stockage des fichiers (GB)",
-			basePlan: "Plan de base",
+			basePlan: "Inicontent",
 			additionalStorage: "Stockage supplémentaire",
 			totalMonthly: "Total mensuel",
 			subscribeNow: "S'abonner",
@@ -1053,7 +1053,8 @@ export default {
 			enrollmentPrompt:
 				"Souhaitez-vous configurer une clé d'accès pour une connexion plus rapide et plus sécurisée sur cet appareil ?",
 			notNow: "Pas maintenant",
-			notSupported: "Ce navigateur ne prend pas en charge les clés d'accès.",
+			notSupported:
+				"Ce navigateur ou cet appareil ne prend pas en charge les clés d'accès.",
 			hint: "Vous pouvez utiliser Face ID, Touch ID ou une clé de sécurité après l'enregistrement.",
 			registeredSuccessfully: "Clé d'accès enregistrée avec succès.",
 			registrationFailed: "Échec de l'enregistrement de la clé d'accès.",
@@ -1090,6 +1091,7 @@ export default {
 			"Échec de la synchronisation. Vérifiez la modification puis réessayez.",
 		online: "En ligne",
 		offline: "Hors ligne",
+		"This {url} is not allowed": "Cette {url} n’est pas autorisée",
 		onlineTooltip: "Connecté au serveur",
 		offlineTooltip:
 			"Vous êtes hors ligne. Les modifications sont enregistrées localement. Lancez la synchronisation une fois connecté.",

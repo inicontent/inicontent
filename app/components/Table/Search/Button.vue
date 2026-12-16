@@ -1,7 +1,6 @@
 <template>
-    <NPopover style="max-height: 240px;" :style="`width: ${isMobile ? '100vw' : '500px'}`" placement="bottom-end"
-        scrollable v-model:show="isSearchPopoverVisible" :x="isMobile ? 0 : undefined" :y="isMobile ? 180 : undefined"
-        :show-arrow="!isMobile" trigger="click">
+    <NPopover style="max-height: 240px; width: min(500px, calc(100vw - 24px));" placement="bottom-end"
+        scrollable v-model:show="isSearchPopoverVisible" :show-arrow="!isMobile" trigger="click">
         <template #trigger>
             <NTooltip :delay="1500">
                 <template #trigger>

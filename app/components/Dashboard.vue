@@ -97,7 +97,7 @@
 						<NButtonGroup round>
 							<NButton round>
 								<template #icon>
-									<NuxtLink :to="`${tenantPath(database.slug)}/admin/settings`" external>
+									<NuxtLink :to="`${tenantPath(database.slug ?? '')}/admin/settings`" external>
 										<NIcon>
 											<Icon name="tabler:settings" />
 										</NIcon>
@@ -106,7 +106,7 @@
 							</NButton>
 							<NButton round>
 								<template #icon>
-									<NuxtLink :to="`${tenantPath(database.slug)}/admin/tables`" external>
+									<NuxtLink :to="`${tenantPath(database.slug ?? '')}/admin/tables`" external>
 										<NIcon>
 											<Icon name="tabler:arrow-right" />
 										</NIcon>
@@ -188,8 +188,7 @@ async function ensureRegionSession() {
 	regionSessionReady.value = false;
 	const expectedCode = selection.value?.code;
 	const ok = await regionSession.establish();
-	if (selection.value?.code === expectedCode)
-		regionSessionReady.value = ok;
+	if (selection.value?.code === expectedCode) regionSessionReady.value = ok;
 	return ok;
 }
 

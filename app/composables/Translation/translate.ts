@@ -257,9 +257,16 @@ export default function (
 
 	const translationsState = useState<TranslationsType>("translations");
 	const database = useState<Database>("database");
-	const Language = useScopedCookie<LanguagesType>("language", database.value?.slug);
+	const Language = useScopedCookie<LanguagesType>(
+		"language",
+		database.value?.slug,
+	);
+	// Marketing pages (and the language picker's first paint) have no language
+	// cookie yet. Loading already falls back to English; lookup must use the
+	// same default or every key renders as its raw identifier on first visit.
+	const language = Language.value ?? "en";
 
-	if (!hasProperty(translationsState.value ?? {}, `${Language.value}.${key}`)) {
+	if (!hasProperty(translationsState.value ?? {}, `${language}.${key}`)) {
 		const unfoundTranslationsState = useState<TranslationsType>(
 			"unfoundTranslations",
 		);
@@ -269,19 +276,14 @@ export default function (
 	}
 
 	let translation =
-		getProperty(translationsState.value ?? {}, `${Language.value}.${key}`) ??
-		formatUnfoundTranslation(key, Language.value);
+		getProperty(translationsState.value ?? {}, `${language}.${key}`) ??
+		formatUnfoundTranslation(key, language);
 
 	if (params?.returnObjects) return translation;
 
 	// Handle pluralization if count is provided
 	if (params?.count !== undefined) {
-		translation = handlePlural(
-			translation,
-			params.count,
-			Language.value,
-			params,
-		);
+		translation = handlePlural(translation, params.count, language, params);
 	}
 	// Handle interpolation if params are provided
 	else if (params && typeof translation === "string") {

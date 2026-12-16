@@ -18,7 +18,7 @@
 				<Icon name="tabler:chevron-left" v-if="!!modelValue?.length" />
 			</NIcon>
 		</template>
-		<NCollapseItem style="margin: 0 0 20px;" display-directive="if" :name="String(field.id)"
+		<NCollapseItem style="margin: 0 0 20px;" :display-directive="collapseDisplay" :name="String(field.id)"
 			:disabled="!modelValue?.length">
 			<template #header>
 				<NDropdown size="small" :placement="Language === 'ar' ? 'left' : 'right'" show-arrow trigger="hover"
@@ -43,7 +43,7 @@
 			</template>
 			<NCollapse display-directive="if" accordion v-model:expanded-names="expandedNames"
 				:trigger-areas="['main', 'arrow']">
-				<NCollapseItem v-if="modelValue" v-for="(_item, index) of modelValue" display-directive="if"
+				<NCollapseItem v-if="modelValue" v-for="(_item, index) of modelValue" :key="collapseDisplay === 'show' ? getRowKey(_item) : undefined" :display-directive="collapseDisplay"
 					:name="`${field.id}.${index}`">
 					<template #header>
 						{{ getCollapseItemTitle(field, (_item as Item), index) }}
@@ -124,17 +124,20 @@ import {
 	Icon,
 	LazyField,
 	NButton,
+	NButtonGroup,
 	NFlex,
 	NIcon,
 	NPerformantEllipsis,
 	NText,
-	NButtonGroup
 } from "#components";
 
 const database = useState<Database>("database");
 const route = useRoute();
 
-const Language = useScopedCookie<LanguagesType>("language", database.value?.slug);
+const Language = useScopedCookie<LanguagesType>(
+	"language",
+	database.value?.slug,
+);
 
 const { field } = defineProps<{ field: Field }>();
 
@@ -144,6 +147,30 @@ const tableSlug = computed(() => String(route.params.table ?? ""));
 
 const modelValue = defineModel<(string | number | Item)[]>();
 const parentExpanded = ref<string[]>();
+
+function containsAssetField(field: Field): boolean {
+	return (
+		field.table === "assets" ||
+		(isArrayOfObjects(field.children) &&
+			(field.children as Schema).some(containsAssetField))
+	);
+}
+
+// Keep opened uploaders mounted so completed uploads can update their rows.
+const collapseDisplay = computed(() =>
+	containsAssetField(field) ? "show" : "if",
+);
+const rowKeys = new WeakMap<Item, symbol>();
+function getRowKey(row: Item | string | number) {
+	if (typeof row !== "object" || row === null) return row;
+	const item = toRaw(row);
+	let key = rowKeys.get(item);
+	if (!key) {
+		key = Symbol();
+		rowKeys.set(item, key);
+	}
+	return key;
+}
 
 const expandedNames = ref<string[]>();
 watch(expandedNames, (v) => {
@@ -242,12 +269,12 @@ function setColumns() {
 					h(NPerformantEllipsis, () => t(child.key)),
 					child.required
 						? h(
-							NText,
-							{
-								type: "error",
-							},
-							() => " *",
-						)
+								NText,
+								{
+									type: "error",
+								},
+								() => " *",
+							)
 						: undefined,
 				]),
 			key: child.id,
@@ -283,39 +310,39 @@ function setColumns() {
 		field.disableItemActions === true
 			? {}
 			: {
-				title: t("actions"),
-				fixed: "right",
-				align: "center",
-				width: 100,
-				key: "actions",
-				render: (_row: any, index: number) =>
-					h(NButtonGroup, () =>
-						[
-							field.itemExtraButtons ? field.itemExtraButtons(index) : null,
-							h(
-								NButton,
-								{
-									disabled:
-										typeof field.inputProps === "function"
-											? field.inputProps(index)?.disabled
-											: field.inputProps?.disabled,
+					title: t("actions"),
+					fixed: "right",
+					align: "center",
+					width: 100,
+					key: "actions",
+					render: (_row: any, index: number) =>
+						h(NButtonGroup, () =>
+							[
+								field.itemExtraButtons ? field.itemExtraButtons(index) : null,
+								h(
+									NButton,
+									{
+										disabled:
+											typeof field.inputProps === "function"
+												? field.inputProps(index)?.disabled
+												: field.inputProps?.disabled,
 
-									secondary: true,
-									circle: true,
-									size: "small",
-									type: "error",
-									onClick: () => handleDeleteItem(index),
-								},
-								{
-									icon: () =>
-										h(NIcon, () => h(Icon, { name: "tabler:trash" })),
-								},
-							),
-						]
-							.filter((i) => i !== null)
-							.flat(Infinity),
-					),
-			},
+										secondary: true,
+										circle: true,
+										size: "small",
+										type: "error",
+										onClick: () => handleDeleteItem(index),
+									},
+									{
+										icon: () =>
+											h(NIcon, () => h(Icon, { name: "tabler:trash" })),
+									},
+								),
+							]
+								.filter((i) => i !== null)
+								.flat(Infinity),
+						),
+				},
 	] as DataTableColumns<any>;
 
 	tableWidth.value = columns.value.reduce(

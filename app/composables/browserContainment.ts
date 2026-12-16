@@ -1,8 +1,6 @@
 import type { IDBPDatabase, IDBPTransaction } from "idb";
 import { openDB } from "idb";
 
-export const BROWSER_CONTAINMENT_VERSION = "browser-storage-v1";
-
 /**
  * Offline IndexedDB layout.
  *

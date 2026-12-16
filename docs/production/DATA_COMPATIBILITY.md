@@ -16,8 +16,9 @@ engine, migrated, replaced, decrypted for testing or copied from staging.
   environment. This is evidence of legacy-format tables, not proof that every
   index, schema, encoded identifier or customer value is compatible.
 - Table schema digests, row counts for available `id.txt` columns, sizes and
-  runtime file digests were recorded by `scripts/production-inventory.py`.
-  It imports no engine and emits no row contents or credential values.
+  runtime file digests were recorded by a read-only inventory script
+  (`production-inventory.py`, since removed).
+  It imported no engine and emitted no row contents or credential values.
 
 ## Synthetic upgrade probe
 

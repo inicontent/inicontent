@@ -120,6 +120,7 @@ import {
 	generateSearchString,
 	useRealtimeSync,
 } from "#imports";
+import { buildTableListProjection } from "~/composables/tableProjection";
 
 const user = useState<User>("user");
 const route = useRoute();
@@ -292,8 +293,7 @@ async function deleteItem(id?: string | number | (string | number)[]) {
 		window.$message.success((deleteResponse as any).message);
 	else window.$message.error((deleteResponse as any)?.message);
 	Loading.value.data = false;
-	if (isSlotSet("default"))
-		await refreshCustomView();
+	if (isSlotSet("default")) await refreshCustomView();
 	else
 		await refreshNuxtData(
 			`${database.value.slug}/${table.value?.slug as string}`,
@@ -498,7 +498,11 @@ const customViewLoading = ref(false);
 const customViewPagination = reactive({
 	page: route.query.page ? Number(route.query.page) : 1,
 	pageCount: 0,
-	pageSize: route.query.perPage ? Number(route.query.perPage) : isMobile ? 8 : 12,
+	pageSize: route.query.perPage
+		? Number(route.query.perPage)
+		: isMobile
+			? 8
+			: 12,
 	itemCount: 0,
 });
 
@@ -528,11 +532,14 @@ const customViewPaginationProps = computed(() => ({
 }));
 
 if (isSlotSet("default")) {
+	const listColumns = computed(() =>
+		buildTableListProjection(table.value, database.value?.tables),
+	);
 	const options = computed(() =>
 		Inison.stringify({
 			page: customViewPagination.page,
 			perPage: customViewPagination.pageSize,
-			columns: table.value?.columns,
+			...(listColumns.value.length ? { columns: listColumns.value } : {}),
 		}),
 	);
 	const {
@@ -606,8 +613,7 @@ function clearJobTimer() {
 }
 
 async function refreshTableAfterImport() {
-	if (isSlotSet("default"))
-		await refreshCustomView();
+	if (isSlotSet("default")) await refreshCustomView();
 	else await refreshNuxtData(`${database.value.slug}/${table.value.slug}`);
 }
 

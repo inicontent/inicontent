@@ -759,8 +759,8 @@ function formatFlowValue(value: unknown, parentKey?: string | null) {
 		return ["datetime", "datetimerange"].includes(
 			getDateFlowPickerType(parentKey ?? null),
 		)
-			? date.toLocaleString(Language.value)
-			: date.toLocaleDateString(Language.value);
+			? date.toLocaleString(Language.value ?? undefined)
+			: date.toLocaleDateString(Language.value ?? undefined);
 	}
 
 	return formatValue(value as any, parentKey ?? undefined);

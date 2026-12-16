@@ -939,7 +939,7 @@ export default {
 			subtitle: "أسعار بسيطة وواضحة بلا رسوم خفية.",
 			databaseStorageLabel: "تخزين قاعدة البيانات (GB)",
 			assetStorageLabel: "تخزين الملفات (GB)",
-			basePlan: "الخطة الأساسية",
+			basePlan: "Inicontent",
 			additionalStorage: "تخزين إضافي",
 			totalMonthly: "الإجمالي الشهري",
 			subscribeNow: "اشترك الآن",
@@ -1051,7 +1051,7 @@ export default {
 			enrollmentPrompt:
 				"هل ترغب في إعداد مفتاح مرور لتسجيل دخول أسرع وأكثر أمانًا على هذا الجهاز؟",
 			notNow: "ليس الآن",
-			notSupported: "هذا المتصفح لا يدعم مفاتيح المرور.",
+			notSupported: "هذا المتصفح أو الجهاز لا يدعم مفاتيح المرور.",
 			hint: "يمكنك استخدام Face ID أو Touch ID أو مفتاح أمان بعد التسجيل.",
 			registeredSuccessfully: "تم تسجيل مفتاح المرور بنجاح.",
 			registrationFailed: "فشل تسجيل مفتاح المرور.",
@@ -1085,6 +1085,7 @@ export default {
 		offlineSyncFailed: "فشلت المزامنة. راجع التغيير وأعد المحاولة.",
 		online: "متصل",
 		offline: "غير متصل",
+		"This {url} is not allowed": "عنوان {url} هذا غير مسموح به",
 		onlineTooltip: "متصل بالخادم",
 		offlineTooltip:
 			"أنت غير متصل. تُحفظ التغييرات محليًا. اضغط المزامنة عند الاتصال.",

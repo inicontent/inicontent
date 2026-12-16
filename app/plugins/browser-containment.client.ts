@@ -1,8 +1,12 @@
 import {
-	BROWSER_CONTAINMENT_VERSION,
 	migrateBrowserPersistence,
 	purgeBrowserCopies,
 } from "../composables/browserContainment";
+import {
+	isContainmentReloadResponse,
+	recoverContainment,
+} from "../composables/containmentReload";
+import { BROWSER_CONTAINMENT_VERSION } from "../composables/containmentVersion";
 import { releaseAllObjectUrls } from "../composables/managedObjectUrl";
 import { resolvePhiDatabase, setPhiDatabase } from "../composables/phiGuard";
 
@@ -51,9 +55,13 @@ export default defineNuxtPlugin({
 			if (phi) void purgeBrowserCopies().catch(() => {});
 		}
 		worker?.addEventListener("message", (event) => {
-			if (event.data?.type === "CONTAINMENT_IDENTIFY")
-				event.ports[0]?.postMessage(BROWSER_CONTAINMENT_VERSION);
-			else if (event.data?.type === "CONTAINMENT_REPORT_PHI") syncPhi();
+			if (event.data?.type === "CONTAINMENT_IDENTIFY") {
+				try {
+					event.ports[0]?.postMessage(BROWSER_CONTAINMENT_VERSION);
+				} catch {
+					// The early inline handshake may already have answered.
+				}
+			} else if (event.data?.type === "CONTAINMENT_REPORT_PHI") syncPhi();
 		});
 		async function workerVersion(controller: ServiceWorker): Promise<unknown> {
 			return new Promise((resolve) => {
@@ -128,7 +136,7 @@ export default defineNuxtPlugin({
 			.catch(() => {});
 		void updateWorker().catch(() => {});
 		const apiBase = useApiBase();
-		globalThis.$fetch = globalThis.$fetch.create({
+		const appFetch = globalThis.$fetch.create({
 			cache: "no-store",
 			onResponse({ request, response }) {
 				if (
@@ -138,7 +146,26 @@ export default defineNuxtPlugin({
 				)
 					void resetContext(true);
 			},
+			onResponseError({ request, response }) {
+				if (!response || response.status !== 409) return;
+				if (String(request).includes("/inicontent/regions")) return;
+				if (
+					(globalThis as { __inicontentContainmentRecovery?: number })
+						.__inicontentContainmentRecovery
+				)
+					return;
+				if (
+					!isContainmentReloadResponse(
+						409,
+						(response as { _data?: unknown })._data,
+					)
+				)
+					return;
+				recoverContainment();
+			},
 		});
+		globalThis.$fetch = appFetch;
+		(nuxtApp as unknown as { $fetch: typeof appFetch }).$fetch = appFetch;
 		// Keep the guard and the worker informed as soon as the database the user
 		// is working in is known (or changes).
 		watch(

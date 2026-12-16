@@ -168,7 +168,7 @@ const rules: FormRules = {
 
 const apiBase = computed(
 	() =>
-		`${useApiBase()}inicontent/databases/${encodeURIComponent(database.value.slug)}`,
+		`${useApiBase()}inicontent/databases/${encodeURIComponent(database.value.slug ?? "")}`,
 );
 
 async function addDomain() {

@@ -2,6 +2,7 @@ import { isObject } from "inibase/utils";
 import Inison from "inison";
 import type { Ref } from "vue";
 import { effectScope } from "vue";
+import { buildTableListProjection } from "./tableProjection";
 
 /**
  * Client-side cache of referenced-table items fetched by id.
@@ -34,8 +35,8 @@ let runtime:
 	| {
 			config: ReturnType<typeof useRuntimeConfig>;
 			database: Ref<Database | undefined>;
-			sessionID: Ref<string | null>;
-			language: Ref<string | null>;
+			sessionID: ReturnType<typeof useScopedCookie<string>>;
+			language: ReturnType<typeof useScopedCookie<LanguagesType>>;
 	  }
 	| undefined;
 
@@ -58,7 +59,7 @@ function installLanguageListener() {
 	if (languageListenerInstalled || import.meta.server) return;
 	languageListenerInstalled = true;
 	effectScope(true).run(() => {
-		const Language = ensureRuntime().language;
+		const Language = ensureRuntime()!.language;
 		watch(Language, () => clearCacheOnLanguageChange());
 	});
 }
@@ -98,11 +99,14 @@ async function flushPending() {
 }
 
 async function fetchByIds(tableSlug: string, ids: string[]) {
-	const { config, database, sessionID, language } = ensureRuntime();
+	const { config, database, sessionID, language } = ensureRuntime()!;
 	if (!database.value?.slug) return;
-	const table = database.value.tables?.find(({ slug }) => slug === tableSlug);
+	const table = database.value.tables?.find(
+		({ slug }: { slug: string }) => slug === tableSlug,
+	);
 	const version = cacheVersion;
 	const requestedLocale = language.value;
+	const columns = buildTableListProjection(table, database.value?.tables);
 	const request = await $fetch<apiResponse<Item[]>>(
 		`${useApiBase()}${database.value.slug}/${tableSlug}`,
 		{
@@ -111,7 +115,7 @@ async function fetchByIds(tableSlug: string, ids: string[]) {
 				// `perPage: -1` is required: without it inibase caps results at the
 				// default of 15 rows, silently dropping every id past the first 15.
 				options: Inison.stringify({
-					columns: table?.columns,
+					...(columns.length ? { columns } : {}),
 					perPage: -1,
 				}),
 				locale: requestedLocale ?? undefined,

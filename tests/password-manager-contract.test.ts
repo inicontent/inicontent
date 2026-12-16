@@ -28,8 +28,34 @@ test("the sign-in form declares the username + current-password contract", () =>
 	const auth = source("app/components/Auth/index.vue");
 	assert.match(auth, /autocomplete:\s*"username"/);
 	assert.match(auth, /autocomplete:\s*"current-password"/);
+	// Named and identified inputs are the fields password managers match on.
+	assert.match(auth, /name:\s*"username"/);
+	assert.match(auth, /name:\s*"password"/);
+	assert.match(auth, /id:\s*"signin-username"/);
+	assert.match(auth, /id:\s*"signin-password"/);
 	// Nested, not flat: NInput copies this onto the inner <input>.
 	assert.match(auth, /inputProps:\s*\{\s*inputProps:\s*\{/);
+});
+
+test("a confirmed password is stored explicitly for the current origin", () => {
+	const auth = source("app/components/Auth/index.vue");
+	// The SPA's fetch + router navigation is not a reliable save signal in every
+	// browser, so the confirmed credentials are handed to the credential API.
+	assert.match(auth, /storePasswordCredential\(\{/);
+	assert.match(auth, /username:\s*identifier/);
+	assert.match(auth, /password:\s*SigninForm\.value\.password/);
+});
+
+test("browsers without the credential API finish with a document navigation", () => {
+	const auth = source("app/components/Auth/index.vue");
+	// Safari and Firefox do not implement PasswordCredential. When the explicit
+	// store fails or is unavailable, the login must unload the page so their
+	// password managers observe a completed sign-in.
+	assert.match(
+		auth,
+		/if\s*\(documentNavigation[\s\S]*?window\.location\.assign\(destination\)/,
+	);
+	assert.match(auth, /!stored/);
 });
 
 test("the create form offers the new-password contract", () => {
@@ -46,7 +72,10 @@ test("the create form offers the new-password contract", () => {
 
 test("the database login alias resolves to the real sign-in page", () => {
 	const login = source("app/pages/login.vue");
-	assert.match(login, /definePageMeta\(\{[\s\S]*middleware:[\s\S]*path:\s*`\$\{databaseRoutePrefix\(to\)\}\/auth`/);
+	assert.match(
+		login,
+		/definePageMeta\(\{[\s\S]*middleware:[\s\S]*path:\s*`\$\{databaseRoutePrefix\(to\)\}\/auth`/,
+	);
 });
 
 test("the post-create sign-in link is on the database host, not the admin host", () => {

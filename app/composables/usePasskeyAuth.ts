@@ -1,7 +1,10 @@
 import {
+	browserSupportsPasskeys,
+	browserSupportsWebAuthn,
 	startAuthentication,
 	startRegistration,
 } from "@simplewebauthn/browser";
+import { detectPasskeySupport } from "./passkeySupport.ts";
 
 interface PasskeyBeginOptions {
 	challenge: string;
@@ -23,7 +26,6 @@ type LoginResponse = apiResponse<LoginPayload>;
 type PasskeyRegisterResponse = apiResponse<Record<string, unknown>>;
 
 export function usePasskeyAuth() {
-	const config = useRuntimeConfig();
 	const database = useState<Database>("database");
 	const language = useScopedCookie<LanguagesType>(
 		"language",
@@ -33,9 +35,25 @@ export function usePasskeyAuth() {
 
 	const isPasskeySupported = ref(false);
 
+	// Capability detection is async (it may ask the browser about a platform
+	// authenticator). Share one probe so the button and the post-login modal
+	// cannot disagree, and so a login that happens before mount can await it.
+	let passkeySupport: Promise<boolean> | undefined;
+	function ensurePasskeySupport(): Promise<boolean> {
+		if (!passkeySupport) {
+			passkeySupport = detectPasskeySupport({
+				webAuthn: browserSupportsWebAuthn,
+				passkeys: browserSupportsPasskeys,
+			}).then((supported) => {
+				isPasskeySupported.value = supported;
+				return supported;
+			});
+		}
+		return passkeySupport;
+	}
+
 	onMounted(() => {
-		isPasskeySupported.value =
-			typeof window.PublicKeyCredential !== "undefined";
+		void ensurePasskeySupport();
 	});
 
 	function mapPasskeyError(error: unknown, fallback: string) {
@@ -160,6 +178,7 @@ export function usePasskeyAuth() {
 
 	return {
 		isPasskeySupported,
+		ensurePasskeySupport,
 		beginPasskeySignIn,
 		registerCurrentUserPasskey,
 	};

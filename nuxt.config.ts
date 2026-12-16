@@ -1,6 +1,10 @@
 import { realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+	BROWSER_CONTAINMENT_VERSION,
+	containmentHandshakeScript,
+} from "./app/composables/containmentVersion";
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 
@@ -136,6 +140,17 @@ export default defineNuxtConfig({
 	app: {
 		head: {
 			viewport: "width=device-width, initial-scale=1, maximum-scale=1",
+			// The containment worker can intercept API requests before the Nuxt
+			// bundle (and its message listener) has booted. Answer its handshake
+			// inline so a reload with stale region state cannot be mistaken for a
+			// failed region/catalog request and blank the app.
+			script: [
+				{
+					innerHTML: containmentHandshakeScript(BROWSER_CONTAINMENT_VERSION),
+					tagPosition: "head",
+					tagPriority: -10,
+				},
+			],
 		},
 	},
 	// Two rules that keep the offline-first PWA out of the dev server's way.

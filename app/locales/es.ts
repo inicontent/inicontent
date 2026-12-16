@@ -932,7 +932,7 @@ export default {
 			subtitle: "Precios simples y transparentes sin cargos ocultos.",
 			databaseStorageLabel: "Almacenamiento de base de datos (GB)",
 			assetStorageLabel: "Almacenamiento de archivos (GB)",
-			basePlan: "Plan base",
+			basePlan: "Inicontent",
 			additionalStorage: "Almacenamiento adicional",
 			totalMonthly: "Total mensual",
 			subscribeNow: "Suscribirse ahora",
@@ -1047,7 +1047,7 @@ export default {
 			enrollmentPrompt:
 				"¿Quieres configurar una llave de acceso para iniciar sesión de forma más rápida y segura en este dispositivo?",
 			notNow: "Ahora no",
-			notSupported: "Este navegador no admite llaves de acceso.",
+			notSupported: "Este navegador o dispositivo no admite llaves de acceso.",
 			hint: "Puedes usar Face ID, Touch ID o una llave de seguridad después del registro.",
 			registeredSuccessfully: "Llave de acceso registrada correctamente.",
 			registrationFailed: "Error al registrar la llave de acceso.",
@@ -1083,6 +1083,7 @@ export default {
 		offlineSyncFailed: "Error de sincronización. Revisa el cambio y reintenta.",
 		online: "En línea",
 		offline: "Sin conexión",
+		"This {url} is not allowed": "Esta {url} no está permitida",
 		onlineTooltip: "Conectado al servidor",
 		offlineTooltip:
 			"Sin conexión. Los cambios se guardan localmente. Pulsa Sincronizar cuando tengas conexión.",
