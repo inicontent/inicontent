@@ -1,3 +1,22 @@
+/**
+ * Characters `cookie-es` accepts in a cookie name (its `cookieNameRegExp`).
+ * A database slug may contain non-ASCII letters — `ArchivageTraumatoOrthopédieA`
+ * is a real tenant — and using it verbatim makes `useCookie` throw
+ * `TypeError: argument name is invalid` during setup. That throw aborts the
+ * navigation and blanks the app with `NUXT_E1005`, so the slug has to be
+ * reduced to a valid cookie name before it is concatenated.
+ */
+const COOKIE_NAME_SAFE = /^[\u0021-\u003A\u003C\u003E-\u007E]+$/;
+
+/**
+ * The slug as a cookie-name token. ASCII slugs that are already valid keep
+ * their name (existing cookies stay valid); anything else is percent-encoded,
+ * which maps distinct slugs to distinct ASCII tokens without throwing.
+ */
+export function cookieScope(slug: string) {
+	return COOKIE_NAME_SAFE.test(slug) ? slug : encodeURIComponent(slug);
+}
+
 function resolveDatabaseSlug(databaseSlug?: string) {
 	if (databaseSlug) return databaseSlug;
 
@@ -18,7 +37,7 @@ function resolveDatabaseSlug(databaseSlug?: string) {
 }
 
 export function useScopedCookie<T>(key: string, databaseSlug?: string) {
-	const slug = resolveDatabaseSlug(databaseSlug);
+	const slug = cookieScope(resolveDatabaseSlug(databaseSlug));
 	const { public: config } = useRuntimeConfig();
 	const { hostname } = useRequestURL();
 	const region = useState<RegionSelection | null>(REGION_STATE_KEY, () => null);
@@ -39,23 +58,60 @@ export function useScopedCookie<T>(key: string, databaseSlug?: string) {
 		});
 
 	// The admin app keeps its bearer token in memory, not in a script-readable
-	// cookie. `null` means "explicitly cleared"; a reload starts empty and the
-	// user middleware silently refreshes from the HttpOnly server cookie.
+	// cookie. `null` means "explicitly cleared"; a reload starts empty. Persist
+	// it in first-party localStorage as well: Safari drops the cross-site
+	// session cookie (ITP), and the database bootstrap needs the SID before the
+	// in-memory state is repopulated.
 	const tokens = useState<Record<string, string | null>>(
 		"sessionTokens",
 		() => ({}),
 	);
+	const apiOrigin = (() => {
+		try {
+			return new URL(String(config?.apiBase ?? "")).origin;
+		} catch {
+			return "";
+		}
+	})();
+	const storageKey = apiOrigin
+		? `pteam:inicontent-session:${apiOrigin}:${slug}`
+		: "";
+	const readStored = () => {
+		if (!storageKey || typeof window === "undefined") return undefined;
+		try {
+			return window.localStorage.getItem(storageKey) ?? undefined;
+		} catch {
+			return undefined;
+		}
+	};
+	const writeStored = (value: string | null) => {
+		if (!storageKey || typeof window === "undefined") return;
+		try {
+			if (value) window.localStorage.setItem(storageKey, value);
+			else window.localStorage.removeItem(storageKey);
+		} catch {
+			// Storage may be unavailable (private mode/quota); the API cookie
+			// remains the fallback in cookie-capable browsers.
+		}
+	};
 	return computed<T | null | undefined>({
 		get: () => {
 			if (cookieName in tokens.value)
 				return tokens.value[cookieName] as T | null;
+			const stored = readStored();
+			if (stored !== undefined) {
+				tokens.value[cookieName] = stored;
+				return stored as unknown as T;
+			}
 			return undefined;
 		},
 		set: (value) => {
-			tokens.value[cookieName] =
+			const next =
 				value === undefined || value === null || value === ""
 					? null
 					: (value as unknown as string);
+			tokens.value[cookieName] = next;
+			writeStored(next);
 		},
 	});
 }

@@ -61,6 +61,7 @@ export const REGIONAL_STATE_KEYS = [
 	"subscription-usage",
 	"subscription-loading",
 	"subscription-error",
+	"authResolvedKey",
 ] as const;
 
 const REGION_CODE_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
@@ -281,6 +282,28 @@ export function resolveSelectionAgainstCatalog(
 		return null;
 
 	return { code: match.code, apiUrl };
+}
+
+/**
+ * Whether a persisted region selection must be discarded because the catalog
+ * could not be loaded and the app is online.
+ *
+ * An explicit region (query/hostname) or a pinned deployment must fail closed:
+ * falling back to the configured default could send tenant requests to the
+ * wrong region. A plain persisted selection has no such proof, so an online
+ * app drops it instead of targeting an unverified origin. Offline keeps it:
+ * the offline-first PWA has no server to misroute to and needs the last known
+ * origin for its queued work.
+ */
+export function shouldClearUnvalidatedRegionSelection(input: {
+	hasSelection: boolean;
+	explicitRegion: boolean;
+	pinned: boolean;
+	online: boolean;
+}): boolean {
+	return (
+		input.hasSelection && !input.explicitRegion && !input.pinned && input.online
+	);
 }
 
 /**

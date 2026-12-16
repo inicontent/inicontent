@@ -90,6 +90,14 @@ onMounted(() => {
 });
 
 useHead({
+	// The default layout's NConfigProvider sets RTL for admin pages, but the
+	// marketing layouts and error pages live outside it. Keeping the document
+	// itself in the active language makes native controls, scrollbars and every
+	// standalone layout follow the same direction.
+	htmlAttrs: {
+		lang: computed(() => Language.value ?? "en"),
+		dir: computed(() => (Language.value === "ar" ? "rtl" : "ltr")),
+	},
 	bodyAttrs: {
 		class: computed(() =>
 			[

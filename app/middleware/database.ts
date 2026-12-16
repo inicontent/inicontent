@@ -7,6 +7,25 @@ import {
 	saveDatabaseConfigLocally,
 } from "#imports";
 
+async function isDatabaseOriginDenied(databaseUrl: string): Promise<boolean> {
+	if (!navigator.onLine) return false;
+	try {
+		const response = await fetch(`${databaseUrl}/origin-status`, {
+			method: "HEAD",
+			credentials: "omit",
+			cache: "no-store",
+			redirect: "error",
+			signal: AbortSignal.timeout(3_000),
+		});
+		return (
+			response.status === 403 &&
+			response.headers.get("X-Inicontent-Origin-Status") === "denied"
+		);
+	} catch {
+		return false;
+	}
+}
+
 export default defineNuxtRouteMiddleware(async (to) => {
 	const database = useState<Database>("database");
 	const config = useRuntimeConfig();
@@ -39,16 +58,14 @@ export default defineNuxtRouteMiddleware(async (to) => {
 	}
 
 	if (!database.value) {
+		const databaseUrl = `${useApiBase(currentDatabaseSlug)}inicontent/databases/${encodeURIComponent(currentDatabaseSlug)}`;
 		try {
 			database.value = (
-				await $fetch<apiResponse<Database>>(
-					`${useApiBase(currentDatabaseSlug)}inicontent/databases/${currentDatabaseSlug}`,
-					{
-						credentials: "include",
-						cache: "no-store",
-						query,
-					},
-				)
+				await $fetch<apiResponse<Database>>(databaseUrl, {
+					credentials: "include",
+					cache: "no-store",
+					query,
+				})
 			).result;
 			// Persist a local copy of the database config so the app can still
 			// boot offline from local storage even when the service worker's
@@ -57,6 +74,17 @@ export default defineNuxtRouteMiddleware(async (to) => {
 			if (useLegacyCache)
 				saveDatabaseConfigLocally(currentDatabaseSlug, database.value);
 		} catch (error) {
+			const unavailable = isNetworkError(error) || isJunkResponse(error);
+			if (
+				import.meta.client &&
+				unavailable &&
+				(await isDatabaseOriginDenied(databaseUrl))
+			) {
+				showError(
+					createError({ statusCode: 403, statusMessage: "originDenied" }),
+				);
+				return true;
+			}
 			// Offline (or a hung network). Prefer the locally-persisted copy of
 			// the database config — with it the app boots normally with the real
 			// metadata. In production the service worker also serves this request
@@ -77,7 +105,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
 				database.value = localConfig;
 			} else {
 				showError(
-					isNetworkError(error) || isJunkResponse(error)
+					unavailable
 						? createError({ statusCode: 503, statusMessage: "offline" })
 						: (error as Error),
 				);

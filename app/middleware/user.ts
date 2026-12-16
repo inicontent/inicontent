@@ -1,6 +1,14 @@
+import { authScopeKey } from "../composables/authScope";
+
 export default defineNuxtRouteMiddleware(async () => {
 	const user = useState<User | undefined>("user");
 	const database = useState<Database>("database");
+	const region = useState<RegionSelection | null>(REGION_STATE_KEY, () => null);
+	const config = useRuntimeConfig();
+	const authResolvedKey = useState<string | null>(
+		"authResolvedKey",
+		() => null,
+	);
 
 	const sessionID = useScopedCookie<string | undefined>(
 		"sid",
@@ -33,7 +41,7 @@ export default defineNuxtRouteMiddleware(async () => {
 		} catch {
 			// A failed refresh must not throw out of the middleware: that aborts
 			// the whole navigation (including the one logout just started) and
-			// strands the user on the page they were leaving. Leave `user` empty
+			// strands the user on the page they are leaving. Leave `user` empty
 			// so the auth route takes over, and KEEP the session cookie — the
 			// server was unreachable, not proof the session ended.
 			refreshed = false;
@@ -42,5 +50,12 @@ export default defineNuxtRouteMiddleware(async () => {
 		if (user.value?.sessionID && sessionID.value !== user.value.sessionID)
 			sessionID.value = user.value.sessionID;
 		if (refreshed && !user.value) sessionID.value = undefined;
+		authResolvedKey.value = user.value
+			? authScopeKey({
+					databaseSlug: database.value?.slug,
+					regionCode: region.value?.code ?? String(config.public.region ?? ""),
+					sessionID: user.value.sessionID ?? sessionID.value,
+				})
+			: null;
 	}
 });

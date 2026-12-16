@@ -27,6 +27,8 @@
 </template>
 
 <script setup lang="ts">
+import { authScopeKey } from "../composables/authScope";
+
 // onBeforeUpdate(() => {
 //     clearNuxtState("translations");
 // })
@@ -34,6 +36,9 @@
 const config = useRuntimeConfig();
 const route = useRoute();
 const database = useState<Database>("database");
+const user = useState<User | undefined>("user");
+const region = useState<RegionSelection | null>(REGION_STATE_KEY, () => null);
+const authResolvedKey = useState<string | null>("authResolvedKey", () => null);
 
 const sessionID = useScopedCookie<string>("sid", database.value?.slug);
 
@@ -41,10 +46,24 @@ const showAuthModal = ref(false);
 const authCheckFailCount = ref(0);
 const AUTH_CHECK_MAX_FAILS = 3;
 
+const currentAuthScope = computed(() =>
+	authScopeKey({
+		databaseSlug: database.value?.slug,
+		regionCode: region.value?.code ?? String(config.public.region ?? ""),
+		sessionID: user.value?.sessionID ?? sessionID.value,
+	}),
+);
+
 async function checkAuth() {
 	if (showAuthModal.value || String(route.name).includes("auth")) return;
 
-	if (!sessionID.value) {
+	// The user middleware already resolved this exact tenant/region/session
+	// during the current navigation. Repeating auth/current here adds a
+	// request, a preflight and API queueing to every dashboard mount.
+	if (user.value?.id && authResolvedKey.value === currentAuthScope.value)
+		return;
+
+	if (!sessionID.value && !user.value?.sessionID) {
 		showAuthModal.value = true;
 		return;
 	}
@@ -56,13 +75,17 @@ async function checkAuth() {
 				credentials: "include",
 				query: {
 					isSignedIn: true,
-					[`${database.value.slug}_sid`]: sessionID.value,
+					...(sessionID.value
+						? { [`${database.value.slug}_sid`]: sessionID.value }
+						: {}),
 				},
 			},
 		);
 		authCheckFailCount.value = 0;
 		if (!data.result) {
 			showAuthModal.value = true;
+		} else {
+			authResolvedKey.value = currentAuthScope.value;
 		}
 	} catch (error) {
 		// Do not force logout on a single transient network/server error.

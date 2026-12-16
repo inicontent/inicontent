@@ -37,7 +37,7 @@
 					</NButton>
 				</NForm>
 			</NTabPane>
-			<NTabPane name="signup" :tab="t('signup')" :disabled="!table?.allowedMethods?.includes('c')">
+			<NTabPane name="signup" :tab="t('signup')" :disabled="!usersTable?.allowedMethods?.includes('c')">
 				<Form ref="SignupFormRef" v-model="SignupForm" table="users" @after-create="onAfterSignup" />
 				<NButton @click="SignupFormRef?.create" type="primary" block secondary strong :loading="Loading.Signup">
 					{{ t("signup") }}
@@ -90,14 +90,18 @@
 
 <script lang="ts" setup>
 import type { FormInst, TabsInst } from "naive-ui";
-import { usePasskeyAuth } from "#imports";
+import { storePasswordCredential, usePasskeyAuth } from "#imports";
 
 const props = defineProps<{ onLoggedIn?: () => void }>();
 
 const config = useRuntimeConfig();
 const Loading = useState<Record<string, boolean>>("Loading", () => ({}));
-const { beginPasskeySignIn, isPasskeySupported, registerCurrentUserPasskey } =
-	usePasskeyAuth();
+const {
+	beginPasskeySignIn,
+	ensurePasskeySupport,
+	isPasskeySupported,
+	registerCurrentUserPasskey,
+} = usePasskeyAuth();
 
 const SigninFormRef = ref<FormInst | null>(null);
 const ResetRequestFormRef = ref<FormInst | null>(null);
@@ -109,7 +113,13 @@ const redirectTo = useScopedCookie<string | null>(
 	"redirectTo",
 	database.value?.slug,
 );
-const table = useState<Table>("table");
+// The users table lives in the database metadata, which is loaded on every
+// route (including /auth). The shared `table` state is only set by the `table`
+// middleware on admin routes, so relying on it here left sign-up permanently
+// disabled on the auth page.
+const usersTable = computed<Table | undefined>(() =>
+	database.value?.tables?.find(({ slug }) => slug === "users"),
+);
 const user = useState<User>("user");
 const SignupForm = useState(() => ({
 	role: "b4694ff1f8c483824582c1e2dc75f0f9",
@@ -143,6 +153,7 @@ const SigninColumns = computed<Schema>(() => [
 		// password manager reads the autocomplete contract.
 		inputProps: {
 			inputProps: {
+				id: "signin-username",
 				autocomplete: "username",
 				name: "username",
 				autocapitalize: "none",
@@ -155,7 +166,11 @@ const SigninColumns = computed<Schema>(() => [
 		type: "password",
 		required: true,
 		inputProps: {
-			inputProps: { autocomplete: "current-password", name: "password" },
+			inputProps: {
+				id: "signin-password",
+				autocomplete: "current-password",
+				name: "password",
+			},
 		},
 	},
 ]);
@@ -255,6 +270,7 @@ async function handleSuccessfulLogin(
 	data: LoginResponse,
 	offerPasskeyEnrollment = false,
 	forcedEnrollment = false,
+	documentNavigation = false,
 ) {
 	sessionID.value = data.result.sessionID;
 	window.$message.success(data.message);
@@ -286,13 +302,19 @@ async function handleSuccessfulLogin(
 		return;
 	}
 
-	if (
-		offerPasskeyEnrollment &&
-		isPasskeySupported.value &&
-		!data.result.hasPasskey
-	) {
+	// Resolve capability before deciding to show enrollment. A login can happen
+	// before the mount-time probe finishes, and the modal must not appear on a
+	// device where registration cannot complete.
+	const passkeySupported = await ensurePasskeySupport();
+
+	if (offerPasskeyEnrollment && passkeySupported && !data.result.hasPasskey) {
 		passkeyEnrollmentForced.value = forcedEnrollment;
 		await promptForPasskeyEnrollment();
+	} else if (forcedEnrollment && !passkeySupported) {
+		// The role requires a passkey, but this browser/device cannot create one.
+		// Keep the session restricted and say why instead of opening a modal that
+		// can only fail.
+		window.$message.error(t("passkey.notSupported"));
 	}
 
 	// Enrollment (if it ran) rotated `sessionID` to an authenticated session, so
@@ -310,11 +332,17 @@ async function handleSuccessfulLogin(
 		: isSafeRedirect(redirectTo.value ?? undefined)
 			? redirectTo.value
 			: undefined;
-	await navigateTo(
-		target
-			? target
-			: `${databaseRoutePrefix(route)}/admin`,
-	);
+	const destination = target ? target : `${databaseRoutePrefix(route)}/admin`;
+
+	// Chromium has already been handed the credential explicitly. Every other
+	// password manager needs a real page change to see the sign-in complete;
+	// without it Safari and Firefox leave the "save password" prompt unsaved.
+	if (documentNavigation && typeof window !== "undefined") {
+		window.location.assign(destination);
+		return;
+	}
+
+	await navigateTo(destination);
 }
 
 async function SigninSubmit(e: Event) {
@@ -346,10 +374,19 @@ async function SigninSubmit(e: Event) {
 					},
 				);
 				if (data.result?.id) {
+					// Store against this tenant origin (domain or subdomain) so the
+					// browser keeps a separate entry for each way the database is
+					// reached. A rejected/unsupported store falls back to a document
+					// navigation below.
+					const stored = await storePasswordCredential({
+						username: identifier,
+						password: SigninForm.value.password,
+					});
 					await handleSuccessfulLogin(
 						data,
 						true,
 						data.result?.enrollmentRequired === true,
+						!stored,
 					);
 				} else window.$message.error(data.message);
 				Loading.value.Signin = false;

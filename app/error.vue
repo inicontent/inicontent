@@ -1,13 +1,13 @@
 <template>
 	<!--
-		Offline / no-data bootstrap failures render OUTSIDE the layout chain.
+		Bootstrap failures render OUTSIDE the layout chain.
 		When this error is registered during the very first navigation (e.g.
 		the database middleware fails before anything is cached), Nuxt's root
 		<Suspense> never settles while error.vue's lazy layout chain
 		(dashboard → default → LazyHeader…) resolves, so the app stays blank.
 		A synchronous panel here renders instantly instead.
 	-->
-	<div v-if="rendersOffline" class="offline-page">
+	<div v-if="rendersStandalone" class="standalone-error">
 		<NFlex vertical justify="center" align="center" style="min-height: 60vh">
 			<NResult :status="code" :title="message" />
 		</NFlex>
@@ -44,11 +44,15 @@ const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
 
 // Network failures while offline (mapped to 503/"offline" by the database
 // middleware) get a friendly offline page — not a raw fetch stack trace.
-const rendersOffline = computed(
-	() => !!error && (isOffline || error.statusMessage === "offline"),
-);
+const originDenied = error?.statusMessage === "originDenied";
+const rendersStandalone =
+	!!error && (originDenied || isOffline || error.statusMessage === "offline");
 
-if (error && !rendersOffline.value) {
+if (originDenied) {
+	code.value = "warning";
+	message.value = t("This {url} is not allowed", { url: "URL" });
+	useHead(() => ({ title: `${t("inicontent")} | ${message.value}` }));
+} else if (error && !rendersStandalone) {
 	code.value = String(error.statusCode) as errorCodes;
 	switch (error.statusCode) {
 		case 404:
@@ -102,7 +106,7 @@ const layoutName = computed(() => {
 </script>
 
 <style scoped>
-.offline-page {
+.standalone-error {
 	min-height: 100vh;
 	display: flex;
 	align-items: center;

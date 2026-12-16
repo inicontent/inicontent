@@ -9,13 +9,15 @@
  * Pure parsing/validation lives in `./region.ts`; this is the reactive wrapper.
  */
 
-import { useMainApiBase } from "./useMainApiBase.ts";
+import {
+	isContainmentReloadError,
+	recoverContainment,
+} from "./containmentReload.ts";
 import {
 	isSingleRegion as catalogHasSingleRegion,
 	creatableRegions,
 	DEFAULT_REGION_CODE,
 	normalizePinnedRegion,
-	registryRegionCode,
 	parseRegionSelection,
 	REGION_CATALOG_KEY,
 	REGION_COOKIE,
@@ -25,13 +27,16 @@ import {
 	type RegionOption,
 	type RegionSelection,
 	regionApiBase,
+	registryRegionCode,
 	resolvePinnedSelection,
 	resolveSelectionAgainstCatalog,
 	selectableRegions,
 	serializeRegionSelection,
+	shouldClearUnvalidatedRegionSelection,
 	toRegionOption,
 	withTrailingSlash,
 } from "./region.ts";
+import { useMainApiBase } from "./useMainApiBase.ts";
 import { useRegionSession } from "./useRegionSession.ts";
 
 export function useRegion() {
@@ -43,9 +48,14 @@ export function useRegion() {
 	const session = useRegionSession();
 
 	const cookie = useCookie<string | null>(REGION_COOKIE, { sameSite: true });
-	const selection = useState<RegionSelection | null>(REGION_STATE_KEY, () =>
-		parseRegionSelection(cookie.value),
+	const initialSelection = parseRegionSelection(cookie.value);
+	const selection = useState<RegionSelection | null>(
+		REGION_STATE_KEY,
+		() => initialSelection,
 	);
+	// A persisted value we cannot parse is stale garbage. Drop it at boot so a
+	// later navigation cannot treat it as an unverified request origin.
+	if (cookie.value && !initialSelection) cookie.value = null;
 	const catalog = useState<RegionOption[]>(REGION_CATALOG_KEY, () => []);
 	const regionError = useState<string | null>(REGION_ERROR_KEY, () => null);
 
@@ -122,16 +132,28 @@ export function useRegion() {
 	 */
 	async function loadRegions() {
 		const query = withTrailingSlash(mainBase);
-		const response = await $fetch<apiResponse<RegionOption[]>>(
-			`${query}inicontent/regions`,
-			{ credentials: "omit", cache: "no-store", timeout: 4000, retry: 0 },
-		);
-		if (!Array.isArray(response?.result))
-			throw new Error("Invalid region catalog");
-		catalog.value = response.result
-			.map(toRegionOption)
-			.filter((option): option is RegionOption => option !== null);
-		return catalog.value;
+		try {
+			const response = await $fetch<apiResponse<RegionOption[]>>(
+				`${query}inicontent/regions`,
+				{ credentials: "omit", cache: "no-store", timeout: 4000, retry: 0 },
+			);
+			if (!Array.isArray(response?.result))
+				throw new Error("Invalid region catalog");
+			catalog.value = response.result
+				.map(toRegionOption)
+				.filter((option): option is RegionOption => option !== null);
+			return catalog.value;
+		} catch (error) {
+			// The containment worker can refuse this request before Nuxt mounts.
+			// Treat only its exact envelope as a handshake failure: reload once,
+			// then show the manual recovery screen. Every other 409 keeps the
+			// normal catalog-unavailable/region-validation path.
+			if (isContainmentReloadError(error)) {
+				recoverContainment();
+				return await new Promise<never>(() => {});
+			}
+			throw error;
+		}
 	}
 
 	/**
@@ -187,10 +209,26 @@ export function useRegion() {
 			if (!useLoadedCatalog || !catalog.value.length) await loadRegions();
 		} catch {
 			// A pinned deployment or an explicit deep link must not proceed on a
-			// stale/absent catalog; a plain persisted selection fails soft (the
-			// app is an offline-first PWA and keeps its last selection).
-			if (pinned || code || regionError.value)
+			// stale/absent catalog: falling back to the configured default could
+			// send tenant requests to the wrong region. A plain persisted
+			// selection has no such proof, so an online app drops it rather than
+			// target an unverified origin. Offline keeps it for the offline-first
+			// PWA, where there is no server request to misroute.
+			if (pinned || code || regionError.value) {
 				regionError.value = "regionCatalogUnavailable";
+				return;
+			}
+			const online =
+				typeof navigator === "undefined" || navigator.onLine !== false;
+			if (
+				shouldClearUnvalidatedRegionSelection({
+					hasSelection: !!selection.value,
+					explicitRegion: !!code,
+					pinned: !!pinned,
+					online,
+				})
+			)
+				await select(null);
 			return;
 		}
 		regionError.value = null;

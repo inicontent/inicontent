@@ -619,7 +619,7 @@ export default {
 			enrollmentPrompt:
 				"Would you like to set up a passkey for faster, more secure sign-in on this device?",
 			notNow: "Not now",
-			notSupported: "This browser does not support passkeys.",
+			notSupported: "This browser or device does not support passkeys.",
 			hint: "You can use Face ID, Touch ID, or a security key after registration.",
 			registeredSuccessfully: "Passkey registered successfully.",
 			registrationFailed: "Passkey registration failed.",
@@ -758,6 +758,7 @@ export default {
 		offlineSyncFailed: "Sync failed. Review the change and retry.",
 		online: "Online",
 		offline: "Offline",
+		"This {url} is not allowed": "This {url} is not allowed",
 		onlineTooltip: "Connected to the server",
 		offlineTooltip:
 			"You are offline. Changes are saved locally. Use Sync now when connected.",

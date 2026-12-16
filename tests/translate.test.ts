@@ -9,7 +9,10 @@ import translate from "../app/composables/Translation/translate.ts";
  * These tests pin the inidot integration (`getProperty` / `hasProperty` /
  * `setProperty` path semantics) that translate.ts depends on.
  */
-function mockNuxt(translations: unknown, language = "en") {
+function mockNuxt(
+	translations: unknown,
+	language: string | null | undefined = "en",
+) {
 	const unfound: Record<string, unknown> = {};
 
 	(globalThis as any).useState = (name: string) => {
@@ -26,6 +29,16 @@ function mockNuxt(translations: unknown, language = "en") {
 test("translate resolves a simple key from the current locale", () => {
 	mockNuxt({ en: { greeting: "Hello" } });
 	assert.equal(translate("greeting"), "Hello");
+});
+
+test("translate falls back to English when no language cookie is set", () => {
+	// Marketing/status pages load before any database language is persisted.
+	// The loader defaults to English, so lookups must use the same default or
+	// every key renders as its raw identifier on the first visit.
+	for (const language of [undefined, null]) {
+		mockNuxt({ en: { statusUi: { title: "Platform status" } } }, language);
+		assert.equal(translate("statusUi.title"), "Platform status");
+	}
 });
 
 test("translate resolves dotted keys against nested translation objects", () => {

@@ -17,7 +17,6 @@ import type {
 	DropdownOption,
 } from "naive-ui";
 import type { VNodeChild } from "vue";
-
 import {
 	Icon,
 	LazyColumn,
@@ -28,6 +27,7 @@ import {
 	NPerformantEllipsis,
 	NPopover,
 } from "#components";
+import { buildTableListProjection } from "~/composables/tableProjection";
 
 const dataTableRef = ref<DataTableInst>();
 defineExpose({ dataTableRef });
@@ -231,11 +231,15 @@ onBeforeUnmount(() => {
 
 const sort = ref<Record<string, "asc" | "desc">>({});
 
+const listColumns = computed(() =>
+	buildTableListProjection(table.value, database.value?.tables),
+);
+
 const queryOptions = computed(() =>
 	Inison.stringify({
 		page: pagination.page,
 		perPage: pagination.pageSize,
-		columns: table.value?.columns,
+		...(listColumns.value.length ? { columns: listColumns.value } : {}),
 		sort: Object.keys(sort.value).length ? sort.value : "",
 	}),
 );
