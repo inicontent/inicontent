@@ -476,7 +476,7 @@ test("a regional API is never the fallback for platform database or catalog requ
 	mockNuxt({});
 	const globals = globalThis as Record<string, unknown>;
 	globals.useRuntimeConfig = () => ({
-		public: { apiBase: "https://eu.api.inicontent.com/" },
+		public: { apiBase: "https://eu-api.inicontent.com/" },
 	});
 	globals.$fetch = async (url: string) => {
 		assert.equal(url, "https://api.inicontent.com/inicontent/regions");
@@ -486,6 +486,6 @@ test("a regional API is never the fallback for platform database or catalog requ
 	useState("database").value = { slug: "inicontent" };
 
 	assert.equal(useApiBase(), "https://api.inicontent.com/");
-	assert.equal(useApiBase("pteam-platform"), "https://eu.api.inicontent.com/");
+	assert.equal(useApiBase("pteam-platform"), "https://eu-api.inicontent.com/");
 	await useRegion().loadRegions();
 });

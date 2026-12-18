@@ -60,7 +60,8 @@ test("an ambiguous or malformed label is rejected, never guessed", () => {
 		"sa-1--clinic.example.com",
 		"foo.bar.baz.inicontent.com",
 		"eu.s3.inicontent.com",
-		"eu.api.inicontent.com",
+		// "eu-api.inicontent.com" parses as slug "eu-api" (single label) —
+		// it is the EU API host now, not a malformed tenant label.
 		"myclinic.inicontent.com.evil.test",
 		"myclinic.inicontent.com:443",
 		"myclinic.example.com",
