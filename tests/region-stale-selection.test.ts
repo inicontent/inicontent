@@ -11,7 +11,7 @@ const catalog = [
 	toRegionOption({
 		code: "eu",
 		name: "Europe",
-		apiUrl: "https://eu.api.inicontent.com",
+		apiUrl: "https://eu-api.inicontent.com",
 		enabled: true,
 	}),
 ].filter((entry): entry is NonNullable<typeof entry> => entry !== null);
@@ -37,7 +37,7 @@ test("a catalog URL change invalidates the persisted selection", () => {
 	const stale = parseRegionSelection(
 		JSON.stringify({
 			code: "eu",
-			apiUrl: "https://old-eu.api.inicontent.com",
+			apiUrl: "https://old-eu-api.inicontent.com",
 		}),
 	);
 	assert.ok(stale);
@@ -48,12 +48,12 @@ test("a current selection survives catalog validation", () => {
 	const current = parseRegionSelection(
 		JSON.stringify({
 			code: "eu",
-			apiUrl: "https://eu.api.inicontent.com",
+			apiUrl: "https://eu-api.inicontent.com",
 		}),
 	);
 	assert.deepEqual(resolveSelectionAgainstCatalog(current, catalog), {
 		code: "eu",
-		apiUrl: "https://eu.api.inicontent.com",
+		apiUrl: "https://eu-api.inicontent.com",
 	});
 });
 
