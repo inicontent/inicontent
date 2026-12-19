@@ -18,9 +18,10 @@ export function convertArrayToObject(
 			if (parsed && typeof parsed === "object")
 				return convertArrayToObject(parsed, schema);
 		} catch {}
-		return array || undefined;
+		return (array || undefined) as Record<string, any>;
 	}
-	if (!Array.isArray(array)) return array || undefined; // Base case for recursion
+	// Base case for recursion
+	if (!Array.isArray(array)) return (array || undefined) as Record<string, any>;
 
 	const obj: Record<string, any> = {};
 	for (let index = 0; index < schema.length; index++) {
