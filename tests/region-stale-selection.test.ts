@@ -35,10 +35,7 @@ test("a double-encoded region cookie still parses (reload persistence)", () => {
 	const cookieValue = JSON.stringify(JSON.stringify(selection));
 	assert.deepEqual(parseRegionSelection(cookieValue), selection);
 	assert.deepEqual(
-		resolveSelectionAgainstCatalog(
-			parseRegionSelection(cookieValue),
-			catalog,
-		),
+		resolveSelectionAgainstCatalog(parseRegionSelection(cookieValue), catalog),
 		selection,
 	);
 });

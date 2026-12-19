@@ -370,38 +370,36 @@ async function SigninSubmit(e: Event) {
 			if (Loading.value.Signin !== true) {
 				Loading.value.Signin = true;
 				try {
-				const data = await $fetch<LoginResponse>(
-					`${useApiBase()}${database.value.slug}/auth/signin`,
-					{
-						method: "PUT",
-						body: bodyContent,
-						params: {
-							locale: Language.value,
+					const data = await $fetch<LoginResponse>(
+						`${useApiBase()}${database.value.slug}/auth/signin`,
+						{
+							method: "PUT",
+							body: bodyContent,
+							params: {
+								locale: Language.value,
+							},
+							credentials: "include",
 						},
-						credentials: "include",
-					},
-				);
-				if (data.result?.id) {
-					// Store against this tenant origin (domain or subdomain) so the
-					// browser keeps a separate entry for each way the database is
-					// reached. A rejected/unsupported store falls back to a document
-					// navigation below.
-					const stored = await storePasswordCredential({
-						username: identifier,
-						password: SigninForm.value.password,
-					});
-					await handleSuccessfulLogin(
-						data,
-						true,
-						data.result?.enrollmentRequired === true,
-						!stored,
 					);
-				} else window.$message.error(data.message);
+					if (data.result?.id) {
+						// Store against this tenant origin (domain or subdomain) so the
+						// browser keeps a separate entry for each way the database is
+						// reached. A rejected/unsupported store falls back to a document
+						// navigation below.
+						const stored = await storePasswordCredential({
+							username: identifier,
+							password: SigninForm.value.password,
+						});
+						await handleSuccessfulLogin(
+							data,
+							true,
+							data.result?.enrollmentRequired === true,
+							!stored,
+						);
+					} else window.$message.error(data.message);
 				} catch (error) {
 					window.$message.error(
-						error instanceof Error
-							? error.message
-							: t("signinFailed"),
+						error instanceof Error ? error.message : t("signinFailed"),
 					);
 				} finally {
 					Loading.value.Signin = false;
