@@ -9,7 +9,11 @@
 	-->
 	<div v-if="rendersStandalone" class="standalone-error">
 		<NFlex vertical justify="center" align="center" style="min-height: 60vh">
-			<NResult :status="code" :title="message" />
+			<NResult :status="code" :title="message">
+				<template #footer>
+					<NButton href="/" tag="a" type="primary">{{ t("home") }}</NButton>
+				</template>
+			</NResult>
 		</NFlex>
 	</div>
 
@@ -45,8 +49,18 @@ const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
 // Network failures while offline (mapped to 503/"offline" by the database
 // middleware) get a friendly offline page — not a raw fetch stack trace.
 const originDenied = error?.statusMessage === "originDenied";
+// First-navigation failures before any tenant resolved (unknown database
+// slug, unmatched route) hit the same trap as the offline case: the layout
+// chain needs the very state the failed navigation never loaded, the root
+// Suspense never settles, and the app stays blank (NUXT_E1005). Render those
+// standalone too — once a database is resolved, errors keep their layout.
+const database = useState<Database | undefined>("database", () => undefined);
 const rendersStandalone =
-	!!error && (originDenied || isOffline || error.statusMessage === "offline");
+	!!error &&
+	(originDenied ||
+		isOffline ||
+		error.statusMessage === "offline" ||
+		!database.value);
 
 if (originDenied) {
 	code.value = "warning";
