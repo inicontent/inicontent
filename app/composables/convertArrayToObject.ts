@@ -1,11 +1,25 @@
+import Inison from "inison";
+
 export function convertArrayToObject(
-	array: any[],
+	array: unknown,
 	// Defaults to empty: the block registry is keyed by any string now that
 	// custom blocks can be declared (see `customBlockRegistry.ts`), so a lookup
 	// for an unknown type yields undefined rather than a compile error. An empty
 	// schema returns `{}` instead of throwing.
 	schema: Schema = [],
 ): Record<string, any> {
+	// Configs written through the raw API (rather than the builder's
+	// positional-array save) can come back as inison strings. Parse those
+	// back to arrays/objects so they convert like builder-saved configs
+	// instead of reaching templates as opaque strings.
+	if (typeof array === "string") {
+		try {
+			const parsed = Inison.unstringify(array);
+			if (parsed && typeof parsed === "object")
+				return convertArrayToObject(parsed, schema);
+		} catch {}
+		return array || undefined;
+	}
 	if (!Array.isArray(array)) return array || undefined; // Base case for recursion
 
 	const obj: Record<string, any> = {};
