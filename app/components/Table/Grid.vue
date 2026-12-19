@@ -242,6 +242,14 @@ const createTable = async () => {
 	} else window.$message.error(t("inputsAreInvalid"));
 };
 
+// Apps hide internal/plumbing tables via `public.hiddenTables` slugs.
+const hiddenTableSlugs = computed(() => {
+	const raw = (config.public as Record<string, unknown>).hiddenTables;
+	return Array.isArray(raw)
+		? raw.filter((v): v is string => typeof v === "string")
+		: [];
+});
+
 const filteredTables = computed(() =>
 	modelValue.value.tables
 		?.filter(
@@ -249,7 +257,8 @@ const filteredTables = computed(() =>
 				allowedMethods?.includes("r") &&
 				show !== false &&
 				slug !== "dashboards" &&
-				slug !== "backups",
+				slug !== "backups" &&
+				!hiddenTableSlugs.value.includes(slug),
 		)
 		.sort(
 			(a, b) =>
