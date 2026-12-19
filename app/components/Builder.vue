@@ -1697,7 +1697,12 @@ function onEnd(evt: DraggableEvent) {
 		background-color: rgb(var(--primaryColor));
 	}
 
-	.parentElement :deep(.n-button-group) {
+	/* Touch has no hover, but showing every block's toolbar at once piles
+	   them into one overlapping column over short blocks and fields.
+	   Show only the selected block's toolbar (tapping a block selects it),
+	   plus any block whose controls have keyboard focus. */
+	.parentElement.currentElement :deep(.n-button-group),
+	.parentElement:focus-within :deep(.n-button-group) {
 		display: inline-flex;
 	}
 }
