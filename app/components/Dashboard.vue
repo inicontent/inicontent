@@ -392,8 +392,7 @@ const databaseSchema = computed<Schema>(() => [
 		// (account recovery inside that database); the global owner's email
 		// is never copied implicitly.
 		key: "adminEmail",
-		type: "string",
-		subType: "email",
+		type: "email",
 		required: true,
 		width: 2,
 		inputProps: { inputProps: { autocomplete: "off" } },
