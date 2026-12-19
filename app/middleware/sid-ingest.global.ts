@@ -26,13 +26,12 @@ import {
 	handoffDestinationReturnUrl,
 	newHandoffState,
 	planHandoff,
-	REGION_STATE_KEY,
-	type RegionSelection,
 	readHandoffVerifier,
 	resolvePlatformFeatureHost,
 	storeHandoffVerifier,
 	stripHandoffParams,
 } from "#imports";
+import { useRegionSelectionState } from "../composables/useRegionSelectionState.ts";
 
 export default defineNuxtRouteMiddleware(async (to) => {
 	const config = useRuntimeConfig();
@@ -55,7 +54,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
 	const currentOrigin = typeof location === "undefined" ? "" : location.origin;
 	// The destination for a tenant lives on its region's platform host; the
 	// platform database itself always lives on the main host.
-	const region = useState<RegionSelection | null>(REGION_STATE_KEY, () => null);
+	const region = useRegionSelectionState();
 	const destinationOrigin = resolveDestinationOrigin(
 		databaseSlug,
 		databaseSlug === "inicontent" ? null : region.value?.code,

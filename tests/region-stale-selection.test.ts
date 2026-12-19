@@ -1,5 +1,8 @@
 import { strict as assert } from "node:assert";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import {
 	parseRegionSelection,
 	resolveSelectionAgainstCatalog,
@@ -79,6 +82,52 @@ test("an online app drops an unvalidated plain selection instead of using it", (
 			online: true,
 		}),
 		true,
+	);
+});
+
+test("no boot caller initializes the shared region state to null", () => {
+	// `useState` keeps the first initializer for a key. Callers that grabbed
+	// REGION_STATE_KEY with `() => null` (useRegionSession inside useRegion
+	// itself, useApiBase, middleware, layouts…) ran before useRegion's
+	// cookie-derived init and silently dropped the persisted selection on
+	// every reload. All readers must go through useRegionSelectionState,
+	// which initializes from the cookie at every call site.
+	const here = dirname(fileURLToPath(import.meta.url));
+	const appDir = join(here, "..", "app");
+	const offenders: string[] = [];
+	const walk = (dir: string) => {
+		for (const entry of readdirSync(dir, { withFileTypes: true })) {
+			const full = join(dir, entry.name);
+			if (entry.isDirectory()) walk(full);
+			else if (
+				/\.(ts|vue)$/.test(entry.name) &&
+				!entry.name.endsWith(".debug-backup")
+			) {
+				if (
+					full.endsWith("useRegion.ts") ||
+					full.endsWith("useRegionSelectionState.ts") ||
+					full.endsWith("region.ts")
+				)
+					continue;
+				if (readFileSync(full, "utf8").includes("REGION_STATE_KEY"))
+					offenders.push(full);
+			}
+		}
+	};
+	for (const dir of ["composables", "middleware", "plugins", "layouts"])
+		walk(join(appDir, dir));
+	assert.deepEqual(offenders, []);
+	const helper = readFileSync(
+		join(appDir, "composables", "useRegionSelectionState.ts"),
+		"utf8",
+	);
+	assert.ok(
+		helper.includes("export function useRegionSelectionState()"),
+		"shared initializer helper must exist",
+	);
+	assert.ok(
+		helper.includes("parseRegionSelection(cookie.value)"),
+		"helper must derive the initial selection from the persisted cookie",
 	);
 });
 

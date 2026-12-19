@@ -20,21 +20,18 @@
  */
 
 import { useMainApiBase } from "./useMainApiBase.ts";
+import { useRegionSelectionState } from "./useRegionSelectionState.ts";
 import {
 	apiUrlOrigin,
 	normalizeRegionApiUrl,
 	parseDatabaseHostname,
-	REGION_STATE_KEY,
 	type RegionSelection,
 	withTrailingSlash,
 } from "./region.ts";
 
 export function useRegionSession() {
 	const mainBase = useMainApiBase();
-	const selection = useState<RegionSelection | null>(
-		REGION_STATE_KEY,
-		() => null,
-	);
+	const selection = useRegionSelectionState();
 
 	/** Whether a selection targets a secondary region (not the main base). */
 	function isSecondary(target: RegionSelection | null | undefined): boolean {

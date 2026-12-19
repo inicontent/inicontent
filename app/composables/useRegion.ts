@@ -22,7 +22,6 @@ import {
 	REGION_CATALOG_KEY,
 	REGION_COOKIE,
 	REGION_ERROR_KEY,
-	REGION_STATE_KEY,
 	REGIONAL_STATE_KEYS,
 	type RegionOption,
 	type RegionSelection,
@@ -38,6 +37,7 @@ import {
 } from "./region.ts";
 import { useMainApiBase } from "./useMainApiBase.ts";
 import { useRegionSession } from "./useRegionSession.ts";
+import { useRegionSelectionState } from "./useRegionSelectionState.ts";
 
 export function useRegion() {
 	const config = useRuntimeConfig();
@@ -49,10 +49,7 @@ export function useRegion() {
 
 	const cookie = useCookie<string | null>(REGION_COOKIE, { sameSite: true });
 	const initialSelection = parseRegionSelection(cookie.value);
-	const selection = useState<RegionSelection | null>(
-		REGION_STATE_KEY,
-		() => initialSelection,
-	);
+	const selection = useRegionSelectionState();
 	// A persisted value we cannot parse is stale garbage. Drop it at boot so a
 	// later navigation cannot treat it as an unverified request origin.
 	if (cookie.value && !initialSelection) cookie.value = null;

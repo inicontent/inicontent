@@ -1,9 +1,6 @@
 import { useMainApiBase } from "./useMainApiBase.ts";
-import {
-	REGION_STATE_KEY,
-	type RegionSelection,
-	withTrailingSlash,
-} from "./region.ts";
+import { useRegionSelectionState } from "./useRegionSelectionState.ts";
+import { withTrailingSlash } from "./region.ts";
 
 /**
  * The single seam for **region-scoped** API calls: tenant databases, their
@@ -20,7 +17,7 @@ import {
  */
 export function useRegionalApiBase(): string {
 	const config = useRuntimeConfig();
-	const region = useState<RegionSelection | null>(REGION_STATE_KEY, () => null);
+	const region = useRegionSelectionState();
 
 	const base = region.value?.apiUrl || String(config.public?.apiBase ?? "");
 	return base ? withTrailingSlash(base) : "";
