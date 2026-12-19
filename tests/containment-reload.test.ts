@@ -25,6 +25,13 @@ test("the early handshake answers the worker with the shared version", () => {
 	assert.ok(script.includes("serviceWorker"));
 });
 
+test("the worker handshake window is generous enough for a busy boot", () => {
+	assert.ok(
+		workerSource.includes("finish(false), 8000"),
+		"worker handshake timeout should stay at 8000ms",
+	);
+});
+
 test("the worker and the client share one containment version literal", () => {
 	assert.ok(
 		workerSource.includes(

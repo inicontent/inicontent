@@ -69,7 +69,7 @@ export default defineNuxtPlugin({
 				const timer = setTimeout(() => {
 					channel.port1.close();
 					resolve(null);
-				}, 1500);
+				}, 8000);
 				channel.port1.onmessage = (event) => {
 					clearTimeout(timer);
 					channel.port1.close();
