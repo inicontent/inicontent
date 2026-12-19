@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
+import Inison from "inison";
 import { convertArrayToObject } from "../app/composables/convertArrayToObject.ts";
 import { convertObjectToArray } from "../app/composables/convertObjectToArray.ts";
 import {
@@ -109,6 +110,43 @@ test("a custom block config round-trips through positional storage", () => {
 	// Stored positionally, with the asset collapsed to its URL string.
 	assert.deepEqual(stored, ["Hello", "<p>World</p>", "https://cdn.test/a.png"]);
 	assert.deepEqual(convertArrayToObject(stored as any[], promoSchema), config);
+});
+
+test("string-stored configs (raw API writes) convert like builder saves", () => {
+	// Configs written as objects through the raw API can be stored as inison
+	// strings. Both the object form and the positional-array form must
+	// convert back to the same template scope.
+	const schema = [
+		{ key: "heading", type: "string" },
+		{
+			key: "slides",
+			type: "array",
+			children: [
+				{ key: "desktop", type: "asset" },
+				{ key: "href", type: "url" },
+			],
+		},
+	] as unknown as Schema;
+	const asObject = Inison.stringify({
+		heading: "Hero",
+		slides: [
+			{ desktop: { publicURL: "https://cdn.test/a.jpg" }, href: "/shop" },
+		],
+	});
+	assert.deepEqual(convertArrayToObject(asObject, schema), {
+		heading: "Hero",
+		slides: [
+			{ desktop: { publicURL: "https://cdn.test/a.jpg" }, href: "/shop" },
+		],
+	});
+	const asArray = Inison.stringify([
+		"Hero",
+		[["https://cdn.test/a.jpg", "/shop"]],
+	]);
+	assert.deepEqual(convertArrayToObject(asArray, schema), {
+		heading: "Hero",
+		slides: [{ desktop: "https://cdn.test/a.jpg", href: "/shop" }],
+	});
 });
 
 test("a custom block config survives unset fields", () => {

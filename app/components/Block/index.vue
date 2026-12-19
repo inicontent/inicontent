@@ -38,7 +38,8 @@ watchEffect(() => {
 	}
 
 	if (
-		Array.isArray(modelValue.value.config) &&
+		(Array.isArray(modelValue.value.config) ||
+			typeof modelValue.value.config === "string") &&
 		block.value &&
 		blockTypes[block.value]
 	)
