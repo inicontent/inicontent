@@ -242,9 +242,16 @@ const createTable = async () => {
 	} else window.$message.error(t("inputsAreInvalid"));
 };
 
-// Apps hide internal/plumbing tables via `public.hiddenTables` slugs.
+// Apps hide internal/plumbing tables via `public.hiddenTables` slugs, or
+// allowlist them via `public.visibleTables` (when non-empty, only those).
 const hiddenTableSlugs = computed(() => {
 	const raw = (config.public as Record<string, unknown>).hiddenTables;
+	return Array.isArray(raw)
+		? raw.filter((v): v is string => typeof v === "string")
+		: [];
+});
+const visibleTableSlugs = computed(() => {
+	const raw = (config.public as Record<string, unknown>).visibleTables;
 	return Array.isArray(raw)
 		? raw.filter((v): v is string => typeof v === "string")
 		: [];
@@ -258,7 +265,9 @@ const filteredTables = computed(() =>
 				show !== false &&
 				slug !== "dashboards" &&
 				slug !== "backups" &&
-				!hiddenTableSlugs.value.includes(slug),
+				!hiddenTableSlugs.value.includes(slug) &&
+				(visibleTableSlugs.value.length === 0 ||
+					visibleTableSlugs.value.includes(slug)),
 		)
 		.sort(
 			(a, b) =>
