@@ -534,10 +534,13 @@ export default {
 		adminUsername: "Administrator username",
 		adminPassword: "Administrator password",
 		adminPasswordConfirm: "Confirm administrator password",
+		adminEmail: "Administrator email",
 		databaseSlugHint:
 			"Letters, numbers, hyphens and underscores. A double hyphen (--) is reserved for the region.",
 		databaseAdminUsernameHint:
 			"The username for this database's first administrator. It is separate from your global account.",
+		databaseAdminEmailHint:
+			"The first administrator's email address, used for account recovery inside this database.",
 		databaseAdminPasswordHint:
 			"At least 8 characters. Stored as a hash; never copied from your global account.",
 		databaseCreatedTitle: "Database created",

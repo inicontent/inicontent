@@ -243,10 +243,13 @@ export default {
 		adminUsername: "اسم مستخدم المسؤول",
 		adminPassword: "كلمة مرور المسؤول",
 		adminPasswordConfirm: "تأكيد كلمة مرور المسؤول",
+		adminEmail: "البريد الإلكتروني للمسؤول",
 		databaseSlugHint:
 			"حروف وأرقام وشرطات وشرطات سفلية. الشرطة المزدوجة (--) محجوزة للمنطقة.",
 		databaseAdminUsernameHint:
 			"اسم المستخدم لأول مسؤول في قاعدة البيانات هذه. إنه منفصل عن حسابك العام.",
+		databaseAdminEmailHint:
+			"البريد الإلكتروني للمسؤول الأول، يُستخدم لاستعادة الحساب داخل قاعدة البيانات هذه.",
 		databaseAdminPasswordHint:
 			"8 أحرف على الأقل. يُخزَّن كتجزئة؛ ولا يُنسخ أبدًا من حسابك العام.",
 		databaseCreatedTitle: "تم إنشاء قاعدة البيانات",
