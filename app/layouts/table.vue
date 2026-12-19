@@ -53,9 +53,7 @@ const route = useRoute();
 const user = useState<User>("user");
 const table = useState<Table>("table");
 const dashboards = ref<Dashboard[]>([]);
-const adminBase = computed(() =>
-	databaseRoutePrefix(route),
-);
+const adminBase = computed(() => databaseRoutePrefix(route));
 const { tableUrl } = useTableUrl();
 const defaultValue = computed(() => {
 	const pathSegments = route.path.split("/").filter(Boolean);
