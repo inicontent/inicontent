@@ -34,7 +34,10 @@
 				channel.port1.close();
 				resolve(value);
 			};
-			const timer = setTimeout(() => finish(false), 2000);
+			// 8s, not 2s: the client answers on its main thread, which is saturated
+			// during boot/region-switch bursts; a missed window used to 409 the
+			// request and trigger containment reload loops.
+			const timer = setTimeout(() => finish(false), 8000);
 			channel.port1.onmessage = (event) => finish(event.data === version);
 			client.postMessage({ type: "CONTAINMENT_IDENTIFY" }, [channel.port2]);
 		});
