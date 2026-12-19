@@ -1,9 +1,10 @@
 import { authScopeKey } from "../composables/authScope";
+import { useRegionSelectionState } from "../composables/useRegionSelectionState.ts";
 
 export default defineNuxtRouteMiddleware(async () => {
 	const user = useState<User | undefined>("user");
 	const database = useState<Database>("database");
-	const region = useState<RegionSelection | null>(REGION_STATE_KEY, () => null);
+	const region = useRegionSelectionState();
 	const config = useRuntimeConfig();
 	const authResolvedKey = useState<string | null>(
 		"authResolvedKey",

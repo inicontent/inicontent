@@ -4,7 +4,7 @@ import {
 	isPlatformHandoffOrigin,
 } from "./handoffVerifier.ts";
 import { resolvePlatformFeatureHost } from "./platformFeatureHost.ts";
-import { REGION_STATE_KEY, type RegionSelection } from "./region.ts";
+import { useRegionSelectionState } from "./useRegionSelectionState.ts";
 
 export type PlatformFeature = "billing";
 
@@ -38,10 +38,7 @@ export function usePlatformRedirect() {
 	// Read the active selection straight from the shared state (not
 	// `useRegion()`, which also owns the session lifecycle) so this composable
 	// stays usable without the full region wrapper.
-	const selection = useState<RegionSelection | null>(
-		REGION_STATE_KEY,
-		() => null,
-	);
+	const selection = useRegionSelectionState();
 
 	const databaseSlug = computed(() => {
 		const slug = database.value?.slug ?? config.public.database;

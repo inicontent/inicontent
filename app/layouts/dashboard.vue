@@ -28,6 +28,7 @@
 
 <script setup lang="ts">
 import { authScopeKey } from "../composables/authScope";
+import { useRegionSelectionState } from "../composables/useRegionSelectionState.ts";
 
 // onBeforeUpdate(() => {
 //     clearNuxtState("translations");
@@ -37,7 +38,7 @@ const config = useRuntimeConfig();
 const route = useRoute();
 const database = useState<Database>("database");
 const user = useState<User | undefined>("user");
-const region = useState<RegionSelection | null>(REGION_STATE_KEY, () => null);
+const region = useRegionSelectionState();
 const authResolvedKey = useState<string | null>("authResolvedKey", () => null);
 
 const sessionID = useScopedCookie<string>("sid", database.value?.slug);

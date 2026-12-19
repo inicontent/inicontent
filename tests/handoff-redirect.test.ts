@@ -40,6 +40,7 @@ globals.useRuntimeConfig = () => ({
 globals.useState = (_key: string, init?: () => unknown) => ({
 	value: init ? init() : undefined,
 });
+globals.useCookie = () => ({ value: null });
 globals.computed = (fn: () => unknown) => ({
 	get value() {
 		return fn();

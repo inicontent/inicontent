@@ -1,4 +1,5 @@
-import type { RegionOption, RegionSelection } from "#imports";
+import type { RegionOption } from "#imports";
+import { useRegionSelectionState } from "../composables/useRegionSelectionState.ts";
 /**
  * Move tenant session IDs from URL query strings into the Authorization
  * header, at the network boundary.
@@ -25,10 +26,7 @@ export default defineNuxtPlugin(() => {
 		return;
 
 	const mainApiUrl = useMainApiBase();
-	const selection = useState<RegionSelection | null>(
-		REGION_STATE_KEY,
-		() => null,
-	);
+	const selection = useRegionSelectionState();
 	const catalog = useState<RegionOption[]>(REGION_CATALOG_KEY, () => []);
 
 	const original = window.fetch.bind(window);

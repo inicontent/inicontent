@@ -6,6 +6,8 @@
  * navigation and blanks the app with `NUXT_E1005`, so the slug has to be
  * reduced to a valid cookie name before it is concatenated.
  */
+import { useRegionSelectionState } from "./useRegionSelectionState.ts";
+
 const COOKIE_NAME_SAFE = /^[\u0021-\u003A\u003C\u003E-\u007E]+$/;
 
 /**
@@ -40,7 +42,7 @@ export function useScopedCookie<T>(key: string, databaseSlug?: string) {
 	const slug = cookieScope(resolveDatabaseSlug(databaseSlug));
 	const { public: config } = useRuntimeConfig();
 	const { hostname } = useRequestURL();
-	const region = useState<RegionSelection | null>(REGION_STATE_KEY, () => null);
+	const region = useRegionSelectionState();
 	// The apex is shared by tenants with the same slug in different regions.
 	// Keep their session cookies separate while retaining existing EU sessions.
 	const code = region.value?.code;

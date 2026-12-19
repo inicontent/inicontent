@@ -6,6 +6,7 @@ import {
 	loadDatabaseConfigLocally,
 	saveDatabaseConfigLocally,
 } from "#imports";
+import { useRegionSelectionState } from "../composables/useRegionSelectionState.ts";
 
 async function isDatabaseOriginDenied(databaseUrl: string): Promise<boolean> {
 	if (!navigator.onLine) return false;
@@ -41,7 +42,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
 	if (sessionID.value) query[`${currentDatabaseSlug}_sid`] = sessionID.value;
 
 	const { hostname } = useRequestURL();
-	const region = useState<RegionSelection | null>(REGION_STATE_KEY);
+	const region = useRegionSelectionState();
 	// Legacy local configuration keys contain the slug only. Never let a
 	// secondary tenant read a same-slug database's cached EU configuration.
 	const isSaasPath =
