@@ -27,6 +27,19 @@ test("a stale region cookie is not a valid request target", () => {
 	assert.equal(resolveSelectionAgainstCatalog(stale, catalog), null);
 });
 
+test("a double-encoded region cookie still parses (reload persistence)", () => {
+	// useCookie<string> stores the JSON selection stringified once more, so
+	// the cookie value on read is a quoted JSON literal. Hydration must
+	// unwrap it or the persisted selection is lost on every reload.
+	const selection = { code: "eu", apiUrl: "https://eu-api.inicontent.com" };
+	const cookieValue = JSON.stringify(JSON.stringify(selection));
+	assert.deepEqual(parseRegionSelection(cookieValue), selection);
+	assert.deepEqual(
+		resolveSelectionAgainstCatalog(parseRegionSelection(cookieValue), catalog),
+		selection,
+	);
+});
+
 test("malformed persisted region state is discarded", () => {
 	assert.equal(parseRegionSelection("%7Bnot-json"), null);
 	assert.equal(parseRegionSelection('{"code":"eu"}'), null);

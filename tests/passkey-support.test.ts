@@ -85,3 +85,16 @@ test("the login UI gates the passkey button and enrollment on the capability pro
 		/if \(\s*offerPasskeyEnrollment &&\s*passkeySupported &&\s*!data\.result\.hasPasskey\s*\) \{[\s\S]*?promptForPasskeyEnrollment\(\)/,
 	);
 });
+
+test("a hanging authenticator probe times out instead of stalling", async () => {
+	const started = Date.now();
+	const supported = await detectPasskeySupport(
+		{
+			webAuthn: () => true,
+			passkeys: () => new Promise<boolean>(() => {}),
+		},
+		50,
+	);
+	assert.equal(supported, false);
+	assert.ok(Date.now() - started < 500, "probe must resolve quickly");
+});
