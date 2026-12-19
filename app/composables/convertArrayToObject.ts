@@ -18,7 +18,7 @@ export function convertArrayToObject(
 			if (parsed && typeof parsed === "object")
 				return convertArrayToObject(parsed, schema);
 		} catch {}
-		return (array || undefined) as Record<string, any>;
+		return (array || undefined) as unknown as Record<string, any>;
 	}
 	// Base case for recursion
 	if (!Array.isArray(array)) return (array || undefined) as Record<string, any>;
