@@ -412,11 +412,21 @@ const SECONDARY_SLUGS = [
 ];
 const EXCLUDED_SLUGS = [...SECONDARY_SLUGS, "dashboards", "backups"];
 
+// Apps can hide internal/plumbing tables from the CMS navigation via
+// `runtimeConfig.public.hiddenTables` (array of table slugs).
+const hiddenTableSlugs = computed(() => {
+	const raw = (config.public as Record<string, unknown>).hiddenTables;
+	return Array.isArray(raw)
+		? raw.filter((v): v is string => typeof v === "string")
+		: [];
+});
+
 function isTableVisible(tbl: Table) {
 	return (
 		!!tbl.allowedMethods &&
 		tbl.allowedMethods.trim() !== "" &&
-		tbl.show !== false
+		tbl.show !== false &&
+		!hiddenTableSlugs.value.includes(tbl.slug)
 	);
 }
 
