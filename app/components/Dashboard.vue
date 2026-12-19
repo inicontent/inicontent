@@ -388,6 +388,18 @@ const databaseSchema = computed<Schema>(() => [
 		inputProps: { inputProps: { autocomplete: "new-password" } },
 	},
 	{
+		// Required by the create API for the new database's administrator
+		// (account recovery inside that database); the global owner's email
+		// is never copied implicitly.
+		key: "adminEmail",
+		type: "string",
+		subType: "email",
+		required: true,
+		width: 2,
+		inputProps: { inputProps: { autocomplete: "off" } },
+		description: "databaseAdminEmailHint",
+	},
+	{
 		key: "primaryColor",
 		type: "string",
 		subType: "color",

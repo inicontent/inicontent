@@ -243,10 +243,13 @@ export default {
 		adminUsername: "Nom d'utilisateur de l'administrateur",
 		adminPassword: "Mot de passe de l'administrateur",
 		adminPasswordConfirm: "Confirmer le mot de passe de l'administrateur",
+		adminEmail: "E-mail de l'administrateur",
 		databaseSlugHint:
 			"Lettres, chiffres et tirets. Le double tiret (--) est réservé à la région.",
 		databaseAdminUsernameHint:
 			"Le nom d'utilisateur du premier administrateur de cette base de données. Il est distinct de votre compte global.",
+		databaseAdminEmailHint:
+			"L'adresse e-mail du premier administrateur, utilisée pour la récupération de compte dans cette base de données.",
 		databaseAdminPasswordHint:
 			"Au moins 8 caractères. Stocké sous forme de hachage ; jamais copié depuis votre compte global.",
 		databaseCreatedTitle: "Base de données créée",
