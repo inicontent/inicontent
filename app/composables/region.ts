@@ -517,15 +517,19 @@ export function databaseHostname(
 	return `${slugLabel}.${regionLabel}${TENANT_HOSTNAME_SUFFIX}`;
 }
 
-/** The password manager should associate credentials with the tenant's origin. */
+/**
+ * The password manager should associate credentials with the tenant's origin.
+ *
+ * Points straight at the tenant sign-in page (`/auth`) on the database's own
+ * hostname, which already encodes the region — no `?region=` param needed
+ * for resolution (the param is still accepted on incoming links and
+ * validated against the hostname by the region middleware).
+ */
 export function resolveDatabaseLoginUrl(
 	slug: unknown,
 	region?: string | null,
 ): string | null {
 	const host = databaseHostname(slug, region);
 	if (!host) return null;
-	const url = new URL(`https://${host}/login`);
-	const regionCode = normalizeRegionCode(region);
-	if (regionCode) url.searchParams.set(REGION_QUERY_PARAM, regionCode);
-	return url.toString();
+	return `https://${host}/auth`;
 }

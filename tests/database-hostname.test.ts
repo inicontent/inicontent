@@ -36,7 +36,7 @@ test("the canonical main selection preserves existing bare tenant login hosts", 
 	);
 	assert.equal(
 		resolveDatabaseLoginUrl("myclinic", "main"),
-		"https://myclinic.eu.inicontent.com/login?region=main",
+		"https://myclinic.eu.inicontent.com/auth",
 	);
 	assert.equal(databaseHostname("مرحبا", "main"), databaseHostname("مرحبا"));
 });
@@ -138,11 +138,11 @@ test("a non-ASCII slug gets a region-prefixed ACE host", () => {
 test("the sign-in URL is on the database's own hostname, never the admin host", () => {
 	assert.equal(
 		resolveDatabaseLoginUrl("clinic"),
-		"https://clinic.eu.inicontent.com/login",
+		"https://clinic.eu.inicontent.com/auth",
 	);
 	assert.equal(
 		resolveDatabaseLoginUrl("clinic", "sa-1"),
-		"https://clinic.sa-1.inicontent.com/login?region=sa-1",
+		"https://clinic.sa-1.inicontent.com/auth",
 	);
 	// The host a password manager scopes saved credentials to.
 	const url = new URL(resolveDatabaseLoginUrl("clinic", "sa-1") as string);
@@ -153,7 +153,7 @@ test("the sign-in URL is on the database's own hostname, never the admin host", 
 	// credentials are scoped there too.
 	assert.equal(
 		resolveDatabaseLoginUrl("مرحبا", "sa-1"),
-		"https://xn--mgbbop3h.sa-1.inicontent.com/login?region=sa-1",
+		"https://xn--mgbbop3h.sa-1.inicontent.com/auth",
 	);
 
 	// An invalid slug yields no URL rather than a malformed one.
