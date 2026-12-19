@@ -20,10 +20,18 @@ export interface PasskeySupportProbe {
 
 export async function detectPasskeySupport(
 	probe: PasskeySupportProbe,
+	timeoutMs = 2000,
 ): Promise<boolean> {
 	if (!probe.webAuthn()) return false;
 	try {
-		return await probe.passkeys();
+		// A hung authenticator probe must never stall sign-in completion:
+		// callers await this before navigating, so it is time-boxed.
+		return await Promise.race([
+			probe.passkeys(),
+			new Promise<boolean>((resolve) =>
+				setTimeout(() => resolve(false), timeoutMs),
+			),
+		]);
 	} catch {
 		// A thrown capability probe is not proof of support.
 		return false;

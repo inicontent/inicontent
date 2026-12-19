@@ -215,7 +215,10 @@ export function isSingleRegion(catalog: readonly RegionOption[]): boolean {
  */
 export function parseRegionSelection(value: unknown): RegionSelection | null {
 	let raw = value;
-	if (typeof raw === "string") {
+	// Cookies may carry the JSON double-encoded (a quoted JSON string)
+	// depending on the serializer that wrote them; unwrap nested string
+	// encodings so a persisted selection survives reloads either way.
+	for (let depth = 0; depth < 3 && typeof raw === "string"; depth++) {
 		const text = raw.trim();
 		if (!text) return null;
 		try {

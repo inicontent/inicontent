@@ -115,3 +115,25 @@ test("a rejected store reports false so the caller uses a document navigation", 
 		false,
 	);
 });
+
+test("a hanging credential store times out into the fallback", async () => {
+	const hanging = {
+		PasswordCredential: class {
+			init: CredentialInit;
+			constructor(init: CredentialInit) {
+				this.init = init;
+			}
+		},
+		credentials: {
+			store: () => new Promise<unknown>(() => {}),
+		},
+	};
+	const started = Date.now();
+	const saved = await storePasswordCredential(
+		{ username: "karim@example.com", password: "correct horse" },
+		hanging,
+		50,
+	);
+	assert.equal(saved, false);
+	assert.ok(Date.now() - started < 500, "store must not stall sign-in");
+});

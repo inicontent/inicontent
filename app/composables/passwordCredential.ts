@@ -67,6 +67,7 @@ export function canStorePasswordCredential(
 export async function storePasswordCredential(
 	data: PasswordCredentialData,
 	environment: PasswordCredentialEnvironment = passwordCredentialEnvironment(),
+	timeoutMs = 2000,
 ): Promise<boolean> {
 	const username = data.username?.trim();
 	if (!username || !data.password) return false;
@@ -81,7 +82,15 @@ export async function storePasswordCredential(
 			password: data.password,
 			name: data.name?.trim() || username,
 		});
-		await container.store(credential);
+		// A password-manager prompt that never settles must not stall the
+		// sign-in flow: time out into the caller's document-navigation
+		// fallback.
+		await Promise.race([
+			container.store(credential),
+			new Promise((_, reject) =>
+				setTimeout(() => reject(new Error("store-timeout")), timeoutMs),
+			),
+		]);
 		return true;
 	} catch {
 		// A browser policy, an existing credential or a non-secure context can

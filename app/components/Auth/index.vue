@@ -282,17 +282,24 @@ async function handleSuccessfulLogin(
 	// record. Read it once the session is authenticated — which, after a
 	// password login for a mandatory-passkey role, is only after enrollment.
 	const loadDatabase = async () => {
-		database.value = (
-			await $fetch<apiResponse<Database>>(
-				`${useApiBase()}inicontent/databases/${database.value.slug}`,
-				{
-					credentials: "include",
-					params: {
-						[`${database.value.slug}_sid`]: sessionID.value,
+		try {
+			database.value = (
+				await $fetch<apiResponse<Database>>(
+					`${useApiBase()}inicontent/databases/${database.value.slug}`,
+					{
+						credentials: "include",
+						timeout: 8000,
+						params: {
+							[`${database.value.slug}_sid`]: sessionID.value,
+						},
 					},
-				},
-			)
-		).result;
+				)
+			).result;
+		} catch {
+			// Best-effort: the destination page re-reads the database record
+			// through its own middleware. A failed prefetch must never stall
+			// or strand an otherwise successful sign-in.
+		}
 	};
 
 	if (!sessionRestricted.value) await loadDatabase();
@@ -362,6 +369,7 @@ async function SigninSubmit(e: Event) {
 			};
 			if (Loading.value.Signin !== true) {
 				Loading.value.Signin = true;
+				try {
 				const data = await $fetch<LoginResponse>(
 					`${useApiBase()}${database.value.slug}/auth/signin`,
 					{
@@ -389,7 +397,15 @@ async function SigninSubmit(e: Event) {
 						!stored,
 					);
 				} else window.$message.error(data.message);
-				Loading.value.Signin = false;
+				} catch (error) {
+					window.$message.error(
+						error instanceof Error
+							? error.message
+							: t("signinFailed"),
+					);
+				} finally {
+					Loading.value.Signin = false;
+				}
 			}
 		} else window.$message.error(t("inputsAreInvalid"));
 	});
