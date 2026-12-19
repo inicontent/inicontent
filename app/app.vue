@@ -17,6 +17,11 @@ const Language = useScopedCookie<LanguagesType>(
 	database.value?.slug,
 );
 
+// Default to the database's primary language on first visit so the
+// dashboard paints in that language instead of flashing the fallback and
+// switching when setThemeConfig later syncs the cookie.
+if (!Language.value) Language.value = database.value?.primaryLanguage ?? "ar";
+
 // Load translations with the initial language: this layer's own `app/locales`
 // plus, when an app extends this repo as a layer, that app's own — see
 // `modules/layer-locales.ts`.
