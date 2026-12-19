@@ -14,7 +14,7 @@
  */
 
 import { strict as assert } from "node:assert";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -70,11 +70,17 @@ test("the create form offers the new-password contract", () => {
 	);
 });
 
-test("the database login alias resolves to the real sign-in page", () => {
-	const login = source("app/pages/login.vue");
+test("post-create login links go straight to /auth (no alias, no region param)", () => {
+	// The /login alias page was removed: links point directly at the real
+	// sign-in page on the tenant host, which already encodes the region.
+	assert.equal(
+		existsSync(join(root, "app/pages/login.vue")),
+		false,
+		"the /login alias page must not exist",
+	);
 	assert.match(
-		login,
-		/definePageMeta\(\{[\s\S]*middleware:[\s\S]*path:\s*`\$\{databaseRoutePrefix\(to\)\}\/auth`/,
+		source("app/composables/region.ts"),
+		/`https:\/\/\$\{host\}\/auth`/,
 	);
 });
 
