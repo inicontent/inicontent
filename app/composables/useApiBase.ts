@@ -1,6 +1,6 @@
+import { withTrailingSlash } from "./region.ts";
 import { useMainApiBase } from "./useMainApiBase.ts";
 import { useRegionSelectionState } from "./useRegionSelectionState.ts";
-import { withTrailingSlash } from "./region.ts";
 
 /**
  * The single seam for **region-scoped** API calls: tenant databases, their
@@ -27,5 +27,7 @@ export function useRegionalApiBase(): string {
 export function useApiBase(
 	databaseSlug = useState<Database | undefined>("database").value?.slug,
 ): string {
-	return databaseSlug === "inicontent" ? useMainApiBase() : useRegionalApiBase();
+	return databaseSlug === "inicontent"
+		? useMainApiBase()
+		: useRegionalApiBase();
 }

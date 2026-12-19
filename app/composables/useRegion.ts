@@ -36,8 +36,8 @@ import {
 	withTrailingSlash,
 } from "./region.ts";
 import { useMainApiBase } from "./useMainApiBase.ts";
-import { useRegionSession } from "./useRegionSession.ts";
 import { useRegionSelectionState } from "./useRegionSelectionState.ts";
+import { useRegionSession } from "./useRegionSession.ts";
 
 export function useRegion() {
 	const config = useRuntimeConfig();

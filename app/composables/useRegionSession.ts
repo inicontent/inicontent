@@ -19,8 +19,6 @@
  * destroys the previous one.
  */
 
-import { useMainApiBase } from "./useMainApiBase.ts";
-import { useRegionSelectionState } from "./useRegionSelectionState.ts";
 import {
 	apiUrlOrigin,
 	normalizeRegionApiUrl,
@@ -28,6 +26,8 @@ import {
 	type RegionSelection,
 	withTrailingSlash,
 } from "./region.ts";
+import { useMainApiBase } from "./useMainApiBase.ts";
+import { useRegionSelectionState } from "./useRegionSelectionState.ts";
 
 export function useRegionSession() {
 	const mainBase = useMainApiBase();
@@ -63,7 +63,10 @@ export function useRegionSession() {
 		).value;
 
 		// Regional tenant hosts authenticate against their own database.
-		if (import.meta.client && parseDatabaseHostname(window.location.hostname)?.region)
+		if (
+			import.meta.client &&
+			parseDatabaseHostname(window.location.hostname)?.region
+		)
 			return false;
 
 		try {
