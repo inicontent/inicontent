@@ -50,7 +50,9 @@ function loadPaddleJs(): Promise<any> {
 	if (!paddleJsPromise) {
 		paddleJsPromise = new Promise((resolve, reject) => {
 			const script = document.createElement("script");
-			script.src = "https://cdn.paddle.com/paddle/paddle.js";
+			// v2 Billing script (the unversioned /paddle/paddle.js URL serves
+			// Classic v1, which has no Initialize/token support).
+			script.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
 			script.async = true;
 			script.onload = () => resolve((window as { Paddle?: any }).Paddle);
 			script.onerror = () => reject(new Error("paddleLoadFailed"));
@@ -405,7 +407,10 @@ export const useSubscription = () => {
 				}
 				if (typeof Paddle.Initialize !== "function")
 					throw new Error(t("checkoutFailed"));
-				Paddle.Initialize({ token: paddleClientToken.value });
+				Paddle.Initialize({
+					token: paddleClientToken.value,
+					settings: { displayMode: "overlay", successUrl: billingUrl },
+				});
 				try {
 					Paddle.Checkout.addEventListener("checkout.completed", async () => {
 						for (let attempt = 0; attempt < 3; attempt++) {
