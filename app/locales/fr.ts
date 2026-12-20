@@ -668,6 +668,12 @@ export default {
 		// Flows
 		accessDenied: "Accès refusé",
 		backToAdmin: "Retour à l'administration",
+		errorDomainHint: "Cette adresse n'est pas autorisée à ouvrir Inicontent ici. Ouvrez l'application depuis son propre domaine.",
+		errorOfflineHint: "Vérifiez votre connexion internet, puis réessayez. Tout ce que vous avez déjà enregistré sur cet appareil est toujours là.",
+		errorRegionHint: "Ce lien est peut-être obsolète, ou la région est temporairement indisponible. Réessayez dans un instant, ou retournez à l'accueil.",
+		errorNotFoundHint: "Cette page n'existe pas. Vérifiez l'adresse, ou utilisez les boutons ci-dessous pour revenir.",
+		errorAccessHint: "Vous n'avez pas accès à cette page. Connectez-vous avec un compte autorisé, ou retournez à l'accueil.",
+		errorGenericHint: "Un problème est survenu de notre côté. Réessayez dans un instant — si cela persiste, contactez le support.",
 		playgroundAssetTooLarge: "Les fichiers de démo sont limités à 5 Mo chacun",
 		playgroundAssetTypeNotAllowed: "Ce type de fichier n'est pas autorisé dans la démo (images et PDF uniquement)",
 		playgroundAssetQuotaExceeded: "Limite de stockage de démo atteinte (25 fichiers / 25 Mo) — supprimez un fichier ou lancez une nouvelle démo",

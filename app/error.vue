@@ -10,36 +10,55 @@
 		foreign or broken page, e.g. on a PayPal cancel return.
 	-->
 	<div v-if="rendersStandalone" class="standalone-error">
-		<NConfigProvider :theme="isDark ? darkTheme : undefined">
-			<main class="error-panel">
+		<NConfigProvider
+			:theme="isDark ? darkTheme : undefined"
+			:theme-overrides="brandThemeOverrides"
+		>
+			<main class="error-card">
 				<header class="error-brand">
 					<img
 						v-if="brandIcon && !iconFailed"
 						:src="brandIcon"
 						alt=""
-						width="30"
-						height="30"
+						width="34"
+						height="34"
 						class="error-brand-icon"
 						@error="iconFailed = true"
 					/>
-					<span>{{ brandName }}</span>
+					<span v-else class="error-brand-mark">
+						<Icon name="tabler:database" />
+					</span>
+					<span class="error-brand-text">
+						<span class="error-brand-name">{{ brandName }}</span>
+						<span v-if="brandSlug" class="error-brand-slug">{{
+							brandSlug
+						}}</span>
+					</span>
 				</header>
-				<NResult :status="code" :title="message">
+
+				<NResult
+					:status="code"
+					:title="message"
+					:description="hint"
+					class="error-result"
+				>
 					<template #footer>
-						<NFlex justify="center">
-							<NButton href="/" tag="a" type="primary">{{
+						<NFlex justify="center" :size="12">
+							<NButton href="/" tag="a" type="primary" size="large">{{
 								t("home")
 							}}</NButton>
 							<NButton
 								v-if="database?.slug"
 								:href="adminPath"
 								tag="a"
+								size="large"
 								secondary
 								>{{ t("backToAdmin") }}</NButton
 							>
 						</NFlex>
 					</template>
 				</NResult>
+
 				<p v-if="error?.statusCode" class="error-status">
 					{{ error.statusCode }}
 				</p>
@@ -49,7 +68,7 @@
 
 	<NuxtLayout v-else :name="layoutName">
 		<NFlex vertical justify="center" align="center" style="min-height: 60vh">
-			<NResult :status="code" :title="message" />
+			<NResult :status="code" :title="message" :description="hint" />
 		</NFlex>
 	</NuxtLayout>
 </template>
@@ -57,6 +76,8 @@
 <script setup lang="ts">
 import { darkTheme, useOsTheme } from "naive-ui";
 import type { NuxtError } from "#app";
+
+import "~/assets/main.css";
 
 type errorCodes =
 	| "info"
@@ -72,6 +93,7 @@ const { error } = defineProps({
 });
 const code = ref<errorCodes>();
 const message = ref();
+const hint = ref();
 
 const route = useRoute();
 
@@ -95,6 +117,10 @@ const rendersStandalone =
 const brandName = computed(
 	() => database.value?.name || database.value?.slug || t("inicontent"),
 );
+const brandSlug = computed(() => {
+	const slug = database.value?.slug;
+	return slug && slug !== brandName.value ? slug : "";
+});
 const brandIcon = computed(
 	() => database.value?.icon?.publicURL || "/favicon.ico",
 );
@@ -102,11 +128,21 @@ const iconFailed = ref(false);
 const adminPath = computed(() => `${databaseRoutePrefix(route)}/admin`);
 
 // The standalone panel renders outside the layout's NConfigProvider, so it
-// would otherwise always paint in the light theme. Mirror the app theme
-// (persisted cookie, then OS preference) explicitly.
+// would otherwise always paint in the light theme with Naive's default
+// green primary. Mirror the app theme (persisted cookie, then OS
+// preference) and the brand primary explicitly.
 const themeCookie = useCookie<"light" | "dark">("theme", { sameSite: true });
 const osTheme = useOsTheme();
 const isDark = computed(() => (themeCookie.value ?? osTheme.value) === "dark");
+const brandThemeOverrides = {
+	common: {
+		primaryColor: "#f97316",
+		primaryColorHover: "#fb923c",
+		primaryColorPressed: "#ea580c",
+		primaryColorSuppl: "#c2410c",
+		borderRadius: "12px",
+	},
+};
 
 // Region failures already carry a complete message (raw i18n key from the
 // SaaS domain middleware, or pre-translated text from region.global.ts) —
@@ -122,10 +158,12 @@ const REGION_ERROR_KEYS = [
 if (originDenied) {
 	code.value = "warning";
 	message.value = t("This {url} is not allowed", { url: "URL" });
+	hint.value = t("errorDomainHint");
 } else if (offlineCase) {
 	// offline branch
 	code.value = "warning";
 	message.value = t("offline");
+	hint.value = t("errorOfflineHint");
 } else if (error) {
 	code.value = String(error.statusCode) as errorCodes;
 	switch (error.statusCode) {
@@ -134,24 +172,30 @@ if (originDenied) {
 			const statusKey = error.statusMessage ?? "";
 			if (REGION_ERROR_KEYS.includes(statusKey)) {
 				message.value = t(statusKey);
+				hint.value = t("errorRegionHint");
 			} else if (["database", "table", "item"].includes(statusKey)) {
 				message.value = `${t(statusKey)} ${t("notFound")}`;
+				hint.value = t("errorNotFoundHint");
 			} else if (statusKey && statusKey !== "Not Found") {
 				// Already-localized text (e.g. region.global.ts throws the
 				// translated region message as the statusMessage).
 				message.value = statusKey;
+				hint.value = t("errorRegionHint");
 			} else {
 				message.value = t("notFound");
+				hint.value = t("errorNotFoundHint");
 			}
 			break;
 		}
 		case 403:
 			code.value = "warning";
 			message.value = t("accessDenied");
+			hint.value = t("errorAccessHint");
 			break;
 		default:
 			code.value = "error";
 			message.value = t("internalServerError");
+			hint.value = t("errorGenericHint");
 			console.clear();
 			console.error(error);
 			break;
@@ -159,6 +203,7 @@ if (originDenied) {
 } else {
 	code.value = "error";
 	message.value = t("internalServerError");
+	hint.value = t("errorGenericHint");
 }
 
 // Every error page carries the brand identity in the tab title, matching
@@ -197,44 +242,92 @@ const layoutName = computed(() => {
 	justify-content: center;
 	padding: 24px;
 	background:
-		linear-gradient(160deg, rgba(249, 115, 22, 0.1), transparent 55%),
-		#ffffff;
+		radial-gradient(720px 420px at 50% -8%, rgba(249, 115, 22, 0.16), transparent 65%),
+		linear-gradient(180deg, #fff7ed 0%, #ffffff 55%);
 }
 
 body.dark .standalone-error {
 	background:
-		linear-gradient(160deg, rgba(249, 115, 22, 0.16), transparent 55%),
-		#101014;
+		radial-gradient(720px 420px at 50% -8%, rgba(249, 115, 22, 0.2), transparent 65%),
+		linear-gradient(180deg, #1a0f06 0%, #0c0c0e 60%);
 }
 
-.error-panel {
-	width: 100%;
-	max-width: 560px;
+.error-card {
+	width: min(560px, 100%);
+	background: #ffffff;
+	border: 1px solid rgba(234, 88, 12, 0.16);
+	border-radius: 20px;
+	box-shadow:
+		0 24px 60px -24px rgba(124, 45, 18, 0.28),
+		0 4px 16px rgba(15, 23, 42, 0.06);
+	padding: 36px 36px 28px;
 	text-align: center;
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
+}
+
+body.dark .error-card {
+	background: #17171c;
+	border-color: rgba(249, 115, 22, 0.22);
+	box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.7);
 }
 
 .error-brand {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 10px;
-	font-weight: 750;
-	font-size: 1.25rem;
+	gap: 12px;
+	margin-bottom: 10px;
 }
 
 .error-brand-icon {
-	width: 30px;
-	height: 30px;
-	border-radius: 8px;
+	width: 38px;
+	height: 38px;
+	border-radius: 10px;
 	object-fit: contain;
 }
 
+.error-brand-mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 10px;
+	background: #f97316;
+	color: #ffffff;
+	font-size: 20px;
+}
+
+.error-brand-text {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	line-height: 1.15;
+}
+
+.error-brand-name {
+	font-weight: 750;
+	font-size: 1.2rem;
+}
+
+.error-brand-slug {
+	font-size: 0.82rem;
+	opacity: 0.6;
+}
+
+.error-result :deep(.n-result-icon svg) {
+	width: 76px;
+	height: 76px;
+}
+
+.error-result :deep(.n-result-header .n-result-title) {
+	font-size: 1.7rem;
+	font-weight: 750;
+}
+
 .error-status {
-	opacity: 0.55;
-	font-size: 0.85rem;
-	margin: 0;
+	opacity: 0.5;
+	font-size: 0.82rem;
+	margin: 14px 0 0;
+	letter-spacing: 0.08em;
 }
 </style>
