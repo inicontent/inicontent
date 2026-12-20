@@ -5,7 +5,10 @@
 				<template #header>
 					<NuxtLink :to="getTableUrl(table.slug)">
 						<NFlex align="center">
-							<NIconWrapper :border-radius="50" style="font-style: normal">
+							<NIconWrapper
+								:border-radius="50"
+								style="font-style: normal; background-color: #f59e0b; color: #ffffff"
+							>
 								<LazyTableIcon :table="table" />
 							</NIconWrapper>
 							<NH4 style="margin: 0">{{ t(table.slug) }}</NH4>
@@ -30,7 +33,10 @@
 				<template #header>
 					<NuxtLink :to="getTableUrl('backups')">
 						<NFlex align="center">
-							<NIconWrapper :border-radius="50" style="font-style: normal">
+							<NIconWrapper
+								:border-radius="50"
+								style="font-style: normal; background-color: #f59e0b; color: #ffffff"
+							>
 								<NIcon>
 									<Icon name="tabler:database-export" />
 								</NIcon>
