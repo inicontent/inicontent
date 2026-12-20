@@ -4,7 +4,7 @@
 			<NTooltip :disabled="hideTooltip || !asset.name || !asset.createdAt" :delay="1500">
 				<template #trigger>
 					<!-- Image -->
-					<NImage v-if="asset.publicURL && imageExtensions.includes(asset.extension)" class="asset"
+					<NImage v-if="asset.publicURL && imageExtensions.includes(ext)" class="asset"
 						:src="asset.publicURL" :intersectionObserverOptions lazy
 						:preview-disabled="previewDisabled || useSharedPreview"
 						:renderToolbar="(props) => renderToolbar(props, asset)" @click="handleAssetClick"
@@ -13,7 +13,7 @@
 						:img-props="size ? { style: `width: ${size}px; height: ${size}px;` } : undefined" />
 
 					<!-- PDF with thumbnail -->
-					<NImage v-else-if="asset.extension === 'pdf' && pdfThumbs[assetKey]" class="asset"
+					<NImage v-else-if="ext === 'pdf' && pdfThumbs[assetKey]" class="asset"
 						:src="pdfThumbs[assetKey]" :intersectionObserverOptions lazy preview-disabled
 						@click="handleAssetClick" 
 						:width="size" :height="size"
@@ -21,7 +21,7 @@
 						:img-props="size ? { style: `width: ${size}px; height: ${size}px;` } : undefined" />
 
 					<!-- PDF generating thumbnail -->
-					<NSpin v-else-if="asset.extension === 'pdf'" :show="generatingPdf[assetKey]" size="small">
+					<NSpin v-else-if="ext === 'pdf'" :show="generatingPdf[assetKey]" size="small">
 						<NIcon class="asset" v-intersect="() => !pdfThumbs[assetKey] && generatePdfThumb()"
 							@click="handleAssetClick" :width="size" :height="size">
 							<LazyAssetIcon :type="asset.type" class="icon" />
@@ -29,7 +29,7 @@
 					</NSpin>
 
 					<!-- Video with thumbnail -->
-					<NImage v-else-if="videoExtensions.includes(asset.extension) && videoThumbs[assetKey]" class="asset"
+					<NImage v-else-if="videoExtensions.includes(ext) && videoThumbs[assetKey]" class="asset"
 						:src="videoThumbs[assetKey]" :intersectionObserverOptions lazy preview-disabled
 						@click="handleAssetClick"
 						:width="size" :height="size"
@@ -37,17 +37,17 @@
 						:img-props="size ? { style: `width: ${size}px; height: ${size}px;` } : undefined" />
 
 					<!-- Video generating thumbnail -->
-					<NSpin v-else-if="videoExtensions.includes(asset.extension)"
-						:show="videoExtensions.includes(asset.extension) && generatingVideo[assetKey]" size="small">
+					<NSpin v-else-if="videoExtensions.includes(ext)"
+						:show="videoExtensions.includes(ext) && generatingVideo[assetKey]" size="small">
 						<NIcon class="asset"
-							v-intersect="() => videoExtensions.includes(asset.extension) && !videoThumbs[assetKey] && generateVideoThumb()"
+							v-intersect="() => videoExtensions.includes(ext) && !videoThumbs[assetKey] && generateVideoThumb()"
 							@click="handleAssetClick" :size>
 							<LazyAssetIcon :type="asset.type" class="icon" />
 						</NIcon>
 					</NSpin>
 
 					<!-- Document with thumbnail (docx, xlsx, pptx, etc.) -->
-					<NImage v-else-if="officeExtensions.includes(asset.extension) && docThumbs[assetKey]" class="asset"
+					<NImage v-else-if="officeExtensions.includes(ext) && docThumbs[assetKey]" class="asset"
 						:src="docThumbs[assetKey]" :intersectionObserverOptions lazy preview-disabled
 						@click="handleAssetClick"
 						:width="size" :height="size"
@@ -55,10 +55,10 @@
 						:img-props="size ? { style: `width: ${size}px; height: ${size}px;` } : undefined" />
 
 					<!-- Document generating thumbnail -->
-					<NSpin v-else-if="officeExtensions.includes(asset.extension)"
+					<NSpin v-else-if="officeExtensions.includes(ext)"
 						:show="generatingDoc[assetKey]" size="small">
 						<NIcon class="asset"
-							v-intersect="() => officeExtensions.includes(asset.extension) && !docThumbs[assetKey] && generateDocThumb()"
+							v-intersect="() => officeExtensions.includes(ext) && !docThumbs[assetKey] && generateDocThumb()"
 							@click="handleAssetClick" :size>
 							<LazyAssetIcon :type="asset.type" class="icon" />
 						</NIcon>
@@ -72,7 +72,7 @@
 				<div :style="{ direction: Language === 'ar' ? 'rtl' : 'ltr' }">
 					<div>
 						<strong>{{ t('name') }} :</strong>
-						<span>{{ asset.name }}{{ asset.extension ? `.${asset.extension}` :
+						<span>{{ asset.name }}{{ ext ? `.${ext}` :
 							''
 						}}</span>
 					</div>
@@ -91,7 +91,7 @@
 				</div>
 			</NTooltip>
 		</template>
-		{{ asset.name }}{{ asset.extension ? `.${asset.extension}` : '' }}
+		{{ asset.name }}{{ ext ? `.${ext}` : '' }}
 	</NTooltip>
 </template>
 
@@ -168,6 +168,21 @@ const assetKey = computed(() =>
 	String(asset.id ?? asset.publicURL ?? asset.name),
 );
 
+// Assets rehydrated from block configs arrive as bare `{ publicURL }`
+// objects (converters collapse stored assets to URL strings), so they carry
+// no `extension`/`type` metadata. Infer the extension from the URL so
+// previews render real thumbnails instead of the generic file icon.
+const ext = computed(() => {
+	if (asset.extension) return asset.extension;
+	const url = typeof asset.publicURL === "string" ? asset.publicURL : "";
+	const clean = url.split(/[?#]/)[0] ?? "";
+	const last = clean.split("/").pop() ?? "";
+	const dot = last.lastIndexOf(".");
+	if (dot < 0) return undefined;
+	const inferred = last.slice(dot + 1).toLowerCase();
+	return /^[a-z0-9]+$/.test(inferred) ? inferred : undefined;
+});
+
 function assetKeyValue(asset: Asset): string {
 	return String(asset.id ?? asset.publicURL ?? asset.name);
 }
@@ -188,7 +203,7 @@ function thumbnailCacheKey(
 }
 
 async function generateVideoThumb(timeSec = 0.5) {
-	if (!videoExtensions.includes(asset.extension)) return;
+	if (!videoExtensions.includes(ext)) return;
 	const key = assetKeyValue(asset);
 	if (videoThumbs[key] !== undefined) return videoThumbs[key];
 
@@ -372,7 +387,7 @@ async function generateVideoThumb(timeSec = 0.5) {
 }
 
 async function generatePdfThumb() {
-	if (asset.extension !== "pdf") return;
+	if (ext !== "pdf") return;
 	const key = assetKeyValue(asset);
 	if (pdfThumbs[key] !== undefined) return pdfThumbs[key];
 
@@ -499,7 +514,7 @@ async function generatePdfThumb() {
 }
 
 async function generateDocThumb() {
-	if (!officeExtensions.includes(asset.extension)) return;
+	if (!officeExtensions.includes(ext)) return;
 	const key = assetKeyValue(asset);
 	if (docThumbs[key] !== undefined) return docThumbs[key];
 
@@ -602,9 +617,9 @@ const renderToolbar: (
 const { currentPreviewAsset, openPreview } = useAssetPreview();
 const requiresPreviewDownloadShortcut = computed(
 	() =>
-		asset.extension === "pdf" ||
-		videoExtensions.includes(asset.extension) ||
-		officeExtensions.includes(asset.extension),
+		ext === "pdf" ||
+		videoExtensions.includes(ext) ||
+		officeExtensions.includes(ext),
 );
 const isPreviewingCurrentAsset = computed(() => {
 	const previewAsset = currentPreviewAsset.value;
@@ -635,22 +650,22 @@ function handleAssetClick(event: MouseEvent) {
 		return window.open(asset.publicURL as string, "_blank");
 	}
 
-	if (imageExtensions.includes(asset.extension)) {
+	if (imageExtensions.includes(ext)) {
 		openPreview(asset, { assets: previewAssets });
 		return;
 	}
 
-	if (useSharedPreview || asset.extension === "pdf") {
+	if (useSharedPreview || ext === "pdf") {
 		openPreview(asset, { assets: previewAssets });
 		return;
 	}
 
-	if (videoExtensions.includes(asset.extension)) {
+	if (videoExtensions.includes(ext)) {
 		openPreview(asset, { assets: previewAssets });
 		return;
 	}
 
-	if (officeExtensions.includes(asset.extension)) {
+	if (officeExtensions.includes(ext)) {
 		openPreview(asset, { assets: previewAssets });
 		return;
 	}
