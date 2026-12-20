@@ -34,12 +34,14 @@ export function convertArrayToObject(
 		// slots here — leaving keys out lets block components fill in defaults
 		// for anything the stored config doesn't actually set.
 		if (raw === undefined || raw === null) continue;
-		if (field.table === "assets")
-			obj[field.key] = Array.isArray(raw)
-				? raw.map((publicURL: string) => ({
-						publicURL,
-					}))
-				: { publicURL: raw };
+		if (field.table === "assets") {
+			// Idempotent: configs written through the raw API may already store
+			// `{ publicURL }` objects in asset slots — re-wrapping them would
+			// nest the object and break every `| asset` interpolation.
+			const toAsset = (value: unknown) =>
+				typeof value === "string" ? { publicURL: value } : value;
+			obj[field.key] = Array.isArray(raw) ? raw.map(toAsset) : toAsset(raw);
+		}
 		else if (field.type === "array" && Array.isArray(raw))
 			obj[field.key] = raw.map((item: any) =>
 				field.children
