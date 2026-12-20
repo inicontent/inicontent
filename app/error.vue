@@ -9,7 +9,11 @@
 		resolved database identity (or Inicontent) so it never looks like a
 		foreign or broken page, e.g. on a PayPal cancel return.
 	-->
-	<div v-if="rendersStandalone" class="standalone-error">
+	<div
+		v-if="rendersStandalone"
+		class="standalone-error"
+		:class="{ 'is-dark': isDark }"
+	>
 		<NConfigProvider
 			:theme="isDark ? darkTheme : undefined"
 			:theme-overrides="brandThemeOverrides"
@@ -283,7 +287,7 @@ const layoutName = computed(() => {
 		linear-gradient(180deg, #fff7ed 0%, #ffffff 55%);
 }
 
-body.dark .standalone-error {
+.standalone-error.is-dark {
 	background:
 		radial-gradient(720px 420px at 50% -8%, rgba(249, 115, 22, 0.2), transparent 65%),
 		linear-gradient(180deg, #1a0f06 0%, #0c0c0e 60%);
@@ -301,7 +305,7 @@ body.dark .standalone-error {
 	text-align: center;
 }
 
-body.dark .error-card {
+.standalone-error.is-dark .error-card {
 	background: #17171c;
 	border-color: rgba(249, 115, 22, 0.22);
 	box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.7);
