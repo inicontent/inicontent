@@ -888,6 +888,10 @@ export default {
 		createdAt: "Created at",
 		actions: "Actions",
 		accessDenied: "Access denied",
+		playgroundAssetTooLarge: "Demo files are limited to 5 MB each",
+		playgroundAssetTypeNotAllowed: "This file type is not allowed in the demo (images and PDF only)",
+		playgroundAssetQuotaExceeded: "Demo storage limit reached (25 files / 25 MB) — delete a file or start a new demo",
+		playgroundAssetImportDisabled: "Importing files by URL is disabled in the demo — upload files directly",
 		folderCreatedSuccessfully: "Folder created successfully",
 		deleteBackupConfirm:
 			'Delete backup "{name}"? This action cannot be undone.',
