@@ -269,11 +269,21 @@ const tableWidth = ref<number>(0);
 function setColumns() {
 	columns.value = [
 		...(field.children as Schema).map((child) => ({
-			width: t(child.key).length > 10 ? t(child.key).length * 14 : 150,
+			width: (() => {
+				const label = child.labelKey
+					? t(child.labelKey)
+					: (child.label ?? t(child.key));
+				const length = String(label).length;
+				return length > 10 ? length * 14 : 150;
+			})(),
 			title: () =>
 				h(NFlex, { wrap: false, align: "center", justify: "start" }, () => [
 					getField(child).icon(),
-					h(NPerformantEllipsis, () => t(child.key)),
+					h(NPerformantEllipsis, () =>
+						child.labelKey
+							? t(child.labelKey)
+							: (child.label ?? t(child.key)),
+					),
 					child.required
 						? h(
 								NText,
