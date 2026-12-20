@@ -359,6 +359,12 @@ export default defineNuxtConfig({
 			// selected region (resolved from the catalog). A fixed-region app may
 			// point this straight at its own regional API instead.
 			apiBase: process.env.apiBase || "https://api.inicontent.com/",
+			// Paddle client-side token (public by design — it only enables
+			// Paddle.js overlay checkout in the browser; all charges are
+			// verified server-side). Empty = the card/Paddle option stays
+			// hidden in pricing. Set at build time via
+			// NUXT_PUBLIC_PADDLE_CLIENT_TOKEN.
+			paddleClientToken: process.env.NUXT_PUBLIC_PADDLE_CLIENT_TOKEN || "",
 			// The global control plane: identities (auth/users), billing, the
 			// region catalog, compliance, monitoring and payments. It is
 			// deliberately NOT derived from `apiBase`: when `apiBase` is a
