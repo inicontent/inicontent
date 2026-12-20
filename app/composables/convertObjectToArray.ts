@@ -22,9 +22,14 @@ export function convertObjectToArray(
 		if (!obj[key]) return undefined;
 
 		if (field.table === "assets") {
-			if (Array.isArray(obj[key]))
-				return obj[key].map((item) => item.publicURL);
-			else return obj[key].publicURL;
+			// Accept both the editor's `{ publicURL }` objects and bare URL
+			// strings (configs that arrived already collapsed).
+			const toStored = (item: unknown) =>
+				typeof item === "string"
+					? item
+					: (item as { publicURL?: unknown })?.publicURL;
+			if (Array.isArray(obj[key])) return obj[key].map(toStored);
+			else return toStored(obj[key]);
 		}
 
 		if (isArrayOfObjects(field.children))

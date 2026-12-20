@@ -149,6 +149,34 @@ test("string-stored configs (raw API writes) convert like builder saves", () => 
 	});
 });
 
+test("asset slots already holding { publicURL } objects are not re-wrapped", () => {
+	const schema = [
+		{ key: "image", type: "table", table: "assets" },
+		{
+			key: "slides",
+			type: "array",
+			children: [{ key: "desktop", type: "table", table: "assets" }],
+		},
+	] as unknown as Schema;
+	// Raw-API writes can store asset objects directly in positional slots.
+	const stored = [
+		{ publicURL: "https://cdn.test/a.jpg" },
+		[[{ publicURL: "https://cdn.test/b.jpg" }]],
+	];
+	assert.deepEqual(convertArrayToObject(stored, schema), {
+		image: { publicURL: "https://cdn.test/a.jpg" },
+		slides: [{ desktop: { publicURL: "https://cdn.test/b.jpg" } }],
+	});
+	// And string values on the way out collapse back to bare URLs.
+	assert.deepEqual(
+		convertObjectToArray(
+			{ image: "https://cdn.test/a.jpg", slides: [{ desktop: "https://cdn.test/b.jpg" }] },
+			schema,
+		),
+		["https://cdn.test/a.jpg", [["https://cdn.test/b.jpg"]]],
+	);
+});
+
 test("a custom block config survives unset fields", () => {
 	// Unset fields become `undefined` slots, which `convertArrayToObject` skips —
 	// so the key is absent from the config and block defaults still apply.
