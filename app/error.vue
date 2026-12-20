@@ -81,8 +81,6 @@
 import { darkTheme, useOsTheme } from "naive-ui";
 import type { NuxtError } from "#app";
 
-import "~/assets/main.css";
-
 type errorCodes =
 	| "info"
 	| "success"
@@ -277,6 +275,12 @@ const layoutName = computed(() => {
 
 <style scoped>
 .standalone-error {
+	/* System stack only: the layouts load Cairo via main.css normally, but
+	   importing it here made the standalone panel (which can render before
+	   any layout) capture/render with unresolved variable-font glyphs. */
+	font-family:
+		system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+		sans-serif;
 	min-height: 100vh;
 	display: flex;
 	align-items: center;
