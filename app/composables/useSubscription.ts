@@ -396,6 +396,15 @@ export const useSubscription = () => {
 						// Builds that auto-detect the environment from the token.
 					}
 				}
+				// The paddle.js loader stub appears before Initialize is
+				// defined (the real bundle loads async behind it) — calling
+				// Initialize immediately on script onload throws. Poll briefly.
+				for (let attempt = 0; attempt < 50; attempt++) {
+					if (typeof Paddle.Initialize === "function") break;
+					await new Promise((resolve) => setTimeout(resolve, 100));
+				}
+				if (typeof Paddle.Initialize !== "function")
+					throw new Error(t("checkoutFailed"));
 				Paddle.Initialize({ token: paddleClientToken.value });
 				try {
 					Paddle.Checkout.addEventListener("checkout.completed", async () => {
