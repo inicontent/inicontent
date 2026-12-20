@@ -10,7 +10,7 @@
 						:renderToolbar="(props) => renderToolbar(props, asset)" @click="handleAssetClick"
 						:width="size" :height="size"
 						:style="size ? `width: ${size}px; height: ${size}px;` : undefined"
-						:img-props="size ? { style: `width: ${size}px; height: ${size}px;` } : undefined" />
+						:img-props="size ? { style: `width: ${size}px; height: ${size}px; object-fit: cover;` } : undefined" />
 
 					<!-- PDF with thumbnail -->
 					<NImage v-else-if="ext === 'pdf' && pdfThumbs[assetKey]" class="asset"

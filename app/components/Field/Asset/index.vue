@@ -640,6 +640,10 @@ function renderIcon(file: UploadFileInfo) {
 	if (!asset) return;
 	return h(LazyAssetThumb, {
 		asset,
+		// Table/array cells render image-card boxes (~96px); without an
+		// explicit size the thumbnail collapses to a tiny speck inside the
+		// box and editors cannot tell images apart.
+		size: field.isTable ? 84 : undefined,
 	});
 }
 
