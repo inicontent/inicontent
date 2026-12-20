@@ -40,6 +40,27 @@ interface Database {
 // Shared in-flight promise so simultaneously mounted components don't trigger duplicate fetches
 let loadSubscriptionDataPromise: Promise<void> | null = null;
 
+// Paddle.js loader (loaded lazily, only when card checkout is chosen).
+let paddleJsPromise: Promise<any> | null = null;
+function loadPaddleJs(): Promise<any> {
+	if (typeof window === "undefined")
+		return Promise.reject(new Error("paddleUnavailable"));
+	const existing = (window as { Paddle?: any }).Paddle;
+	if (existing) return Promise.resolve(existing);
+	if (!paddleJsPromise) {
+		paddleJsPromise = new Promise((resolve, reject) => {
+			const script = document.createElement("script");
+			script.src = "https://cdn.paddle.com/paddle/paddle.js";
+			script.async = true;
+			script.onload = () =>
+				resolve((window as { Paddle?: any }).Paddle);
+			script.onerror = () => reject(new Error("paddleLoadFailed"));
+			document.head.appendChild(script);
+		});
+	}
+	return paddleJsPromise;
+}
+
 export const useSubscription = () => {
 	// useState keeps this reactive state shared across every component using the composable
 	const pricing = useState<PricingData | null>(
@@ -277,6 +298,149 @@ export const useSubscription = () => {
 					? err.message
 					: "Failed to create checkout session";
 			console.error("Error creating checkout session:", err);
+			throw err;
+		} finally {
+			loading.value = false;
+		}
+	};
+
+	/** Paddle client-side token ("" = card checkout not offered). */
+	const paddleClientToken = computed(() =>
+		String(config.public?.paddleClientToken ?? ""),
+	);
+
+	/**
+	 * Card subscription checkout via Paddle: create the transaction through
+	 * the gateway-checkout endpoint (amounts are matched server-side
+	 * against the catalog — only the exact monthly/annual base prices are
+	 * supported), then open the Paddle.js overlay for the transaction. On
+	 * overlay completion, capture (which activates the subscription) and
+	 * land on the billing page; the webhook activates independently as a
+	 * safety net.
+	 */
+	const createPaddleCheckoutSession = async (amountCents: number) => {
+		loading.value = true;
+		error.value = null;
+		try {
+			const hadSession = Boolean(sessionID.value);
+			if (
+				hadSession &&
+				!(await refreshSessionBeforeCheckout())
+			) {
+				await redirectToAuthForCheckout(
+					true,
+					selectedDatabaseStorage.value,
+					selectedAssetStorage.value,
+				);
+				return;
+			}
+
+			const origin =
+				typeof window !== "undefined" ? window.location.origin : "";
+			const response = await $fetch<
+				apiResponse<{
+					gateway?: string;
+					intentId?: string;
+					externalId?: string;
+					approvalUrl?: string;
+					status?: string;
+				}>
+			>(`${useMainApiBase()}inicontent/billing/gateway-checkout`, {
+				credentials: "include",
+				params: {
+					[`${database.value.slug}_sid`]: sessionID.value,
+				},
+				method: "POST",
+				body: {
+					subscription: true,
+					amountCents,
+					currency: "USD",
+					method: "card",
+					returnUrl: `${origin}/admin/billing`,
+					cancelUrl: `${origin}/admin/billing/canceled`,
+					availabilityRules: [
+						{
+							gatewayId: "paddle",
+							priority: 10,
+							mode: "production",
+							capabilities: ["checkout", "recurring"],
+						},
+					],
+				},
+			});
+
+			const result = response.result;
+			if (!result?.approvalUrl || !result?.externalId) {
+				const envelopeCode = (response?.code as { code?: number } | string);
+				if (
+					!hadSession ||
+					response?.code === "loginFirst" ||
+					(typeof envelopeCode === "object" && envelopeCode?.code === 401)
+				) {
+					await redirectToAuthForCheckout(
+						hadSession,
+						selectedDatabaseStorage.value,
+						selectedAssetStorage.value,
+					);
+					return;
+				}
+				throw new Error(
+					typeof response?.message === "string"
+						? response.message
+						: "checkoutFailed",
+				);
+			}
+
+			const billingUrl = `${origin}/admin/billing`;
+			try {
+				const Paddle = await loadPaddleJs();
+				Paddle.Initialize({ token: paddleClientToken.value });
+				try {
+					Paddle.Checkout.addEventListener(
+						"checkout.completed",
+						async () => {
+							for (let attempt = 0; attempt < 3; attempt++) {
+								try {
+									await $fetch(
+										`${useMainApiBase()}inicontent/billing/gateway-capture`,
+										{
+											credentials: "include",
+											params: {
+												[`${database.value.slug}_sid`]:
+													sessionID.value,
+											},
+											method: "POST",
+											body: { intentId: result.intentId },
+										},
+									);
+									break;
+								} catch {
+									await new Promise((resolve) =>
+										setTimeout(resolve, 2000),
+									);
+								}
+							}
+						},
+					);
+				} catch {
+					// Older Paddle.js builds without addEventListener: the
+					// successUrl redirect below still lands on billing, and
+					// the webhook activates the subscription.
+				}
+				Paddle.Checkout.open({
+					transactionId: result.externalId,
+					settings: { displayMode: "overlay", successUrl: billingUrl },
+				});
+			} catch {
+				window.location.href = result.approvalUrl;
+			}
+			return response;
+		} catch (err) {
+			error.value =
+				err instanceof Error
+					? err.message
+					: "Failed to create checkout session";
+			console.error("Error creating Paddle checkout session:", err);
 			throw err;
 		} finally {
 			loading.value = false;
@@ -691,6 +855,8 @@ export const useSubscription = () => {
 		storagePercentageAsset,
 
 		// Methods
+		paddleClientToken,
+		createPaddleCheckoutSession,
 		fetchPricing,
 		fetchSubscription,
 		fetchUsage,
