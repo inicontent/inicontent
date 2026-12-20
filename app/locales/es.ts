@@ -663,6 +663,7 @@ export default {
 		// Flows
 		accessDenied: "Acceso denegado",
 		backToAdmin: "Volver al panel de administración",
+		checkoutFailed: "El pago falló. Inténtalo de nuevo.",
 		errorDomainHint: "Esta dirección no puede abrir Inicontent aquí. Abre la app desde su propio dominio.",
 		errorOfflineHint: "Comprueba tu conexión a internet e inténtalo de nuevo. Todo lo que ya guardaste en este dispositivo sigue ahí.",
 		errorRegionHint: "Este enlace puede estar obsoleto o la región puede estar temporalmente no disponible. Inténtalo de nuevo en un momento o vuelve al inicio.",

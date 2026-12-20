@@ -52,8 +52,7 @@ function loadPaddleJs(): Promise<any> {
 			const script = document.createElement("script");
 			script.src = "https://cdn.paddle.com/paddle/paddle.js";
 			script.async = true;
-			script.onload = () =>
-				resolve((window as { Paddle?: any }).Paddle);
+			script.onload = () => resolve((window as { Paddle?: any }).Paddle);
 			script.onerror = () => reject(new Error("paddleLoadFailed"));
 			document.head.appendChild(script);
 		});
@@ -323,10 +322,7 @@ export const useSubscription = () => {
 		error.value = null;
 		try {
 			const hadSession = Boolean(sessionID.value);
-			if (
-				hadSession &&
-				!(await refreshSessionBeforeCheckout())
-			) {
+			if (hadSession && !(await refreshSessionBeforeCheckout())) {
 				await redirectToAuthForCheckout(
 					true,
 					selectedDatabaseStorage.value,
@@ -370,8 +366,10 @@ export const useSubscription = () => {
 			});
 
 			const result = response.result;
-			if (!result?.approvalUrl || !result?.externalId) {
-				const envelopeCode = (response?.code as { code?: number } | string);
+			// The overlay needs only the transaction ID; the approval URL is
+			// just the redirect fallback. Reused intents may omit the URL.
+			if (!result?.externalId && !result?.approvalUrl) {
+				const envelopeCode = response?.code as { code?: number } | string;
 				if (
 					!hadSession ||
 					response?.code === "loginFirst" ||
@@ -384,44 +382,42 @@ export const useSubscription = () => {
 					);
 					return;
 				}
-				throw new Error(
-					typeof response?.message === "string"
-						? response.message
-						: "checkoutFailed",
-				);
+				throw new Error(t("checkoutFailed"));
 			}
 
 			const billingUrl = `${origin}/admin/billing`;
 			try {
+				if (!result.externalId) throw new Error(t("checkoutFailed"));
 				const Paddle = await loadPaddleJs();
+				if (paddleClientToken.value.startsWith("test_")) {
+					try {
+						Paddle.Environment?.set("sandbox");
+					} catch {
+						// Builds that auto-detect the environment from the token.
+					}
+				}
 				Paddle.Initialize({ token: paddleClientToken.value });
 				try {
-					Paddle.Checkout.addEventListener(
-						"checkout.completed",
-						async () => {
-							for (let attempt = 0; attempt < 3; attempt++) {
-								try {
-									await $fetch(
-										`${useMainApiBase()}inicontent/billing/gateway-capture`,
-										{
-											credentials: "include",
-											params: {
-												[`${database.value.slug}_sid`]:
-													sessionID.value,
-											},
-											method: "POST",
-											body: { intentId: result.intentId },
+					Paddle.Checkout.addEventListener("checkout.completed", async () => {
+						for (let attempt = 0; attempt < 3; attempt++) {
+							try {
+								await $fetch(
+									`${useMainApiBase()}inicontent/billing/gateway-capture`,
+									{
+										credentials: "include",
+										params: {
+											[`${database.value.slug}_sid`]: sessionID.value,
 										},
-									);
-									break;
-								} catch {
-									await new Promise((resolve) =>
-										setTimeout(resolve, 2000),
-									);
-								}
+										method: "POST",
+										body: { intentId: result.intentId },
+									},
+								);
+								break;
+							} catch {
+								await new Promise((resolve) => setTimeout(resolve, 2000));
 							}
-						},
-					);
+						}
+					});
 				} catch {
 					// Older Paddle.js builds without addEventListener: the
 					// successUrl redirect below still lands on billing, and
@@ -432,7 +428,11 @@ export const useSubscription = () => {
 					settings: { displayMode: "overlay", successUrl: billingUrl },
 				});
 			} catch {
-				window.location.href = result.approvalUrl;
+				if (result.approvalUrl) {
+					window.location.href = result.approvalUrl;
+				} else {
+					throw new Error(t("checkoutFailed"));
+				}
 			}
 			return response;
 		} catch (err) {
