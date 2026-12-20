@@ -1666,6 +1666,12 @@ function onEnd(evt: DraggableEvent) {
 	pointer-events: none;
 }
 
+/* Links inside the canvas must never navigate while editing — the click
+   selects the block instead (pointer-events pass through to the wrapper). */
+.parentElement> :nth-child(2) a {
+	pointer-events: none;
+}
+
 .currentlyEditing .parentElement:hover :deep(.n-button-group) {
 	display: inline-flex;
 }
