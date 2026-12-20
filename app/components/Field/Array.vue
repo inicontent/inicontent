@@ -23,7 +23,7 @@
 			<template #header>
 				<NDropdown size="small" :placement="Language === 'ar' ? 'left' : 'right'" show-arrow trigger="hover"
 					:delay="1500" :options="dropdownOptions" @select="handleSelect">
-					{{ t(field.key) }}
+					{{ resolvedLabel }}
 				</NDropdown>
 			</template>
 			<template #header-extra>
@@ -90,7 +90,7 @@
 		<template #header>
 			<NDropdown size="small" :placement="Language === 'ar' ? 'left' : 'right'" show-arrow trigger="hover"
 				:delay="1500" :options="dropdownOptions" @select="handleSelect">
-				{{ t(field.key) }}
+				{{ resolvedLabel }}
 			</NDropdown>
 		</template>
 		<template #header-extra>
@@ -140,6 +140,13 @@ const Language = useScopedCookie<LanguagesType>(
 );
 
 const { field } = defineProps<{ field: Field }>();
+
+// Mirror FieldWrapper's label resolution so array headers honour the same
+// `label` / `labelKey` schema props as scalar fields (custom blocks rely on
+// literal Arabic labels; raw keys like "items" mean nothing to editors).
+const resolvedLabel = computed(() =>
+	field.labelKey ? t(field.labelKey) : (field.label ?? t(field.key)),
+);
 
 // Table the array column belongs to — needed to resolve computed children that
 // link into another table.
