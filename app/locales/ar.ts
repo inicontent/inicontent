@@ -674,6 +674,7 @@ export default {
 
 		// Flows
 		accessDenied: "لا توجد صلاحيات كافية",
+		backToAdmin: "العودة إلى لوحة التحكم",
 		playgroundAssetTooLarge: "الملفات في العرض التجريبي محدودة بـ 5 ميغابايت لكل ملف",
 		playgroundAssetTypeNotAllowed: "هذا النوع من الملفات غير مسموح في العرض التجريبي (الصور وPDF فقط)",
 		playgroundAssetQuotaExceeded: "تم الوصول إلى حد تخزين العرض التجريبي (25 ملف / 25 ميغابايت) — احذف ملفا أو ابدأ عرضا جديدا",

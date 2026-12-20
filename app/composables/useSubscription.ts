@@ -181,6 +181,59 @@ export const useSubscription = () => {
 		}
 	};
 
+	/**
+	 * Revalidate (and if needed rotate) the local session before checkout.
+	 * A just-completed sign-in can transiently fail to resolve on the very
+	 * next billing POST (cold session cache / rotated SID), which used to
+	 * bounce the user back to signup and force a second sign-in. Checking
+	 * auth/current first captures any rotated SID and distinguishes a real
+	 * expiry (redirect to signin) from a cold cache (checkout proceeds).
+	 * Network failures are transient: proceed and let checkout decide.
+	 */
+	const refreshSessionBeforeCheckout = async (): Promise<boolean> => {
+		if (!sessionID.value) return false;
+		try {
+			const response = await $fetch<apiResponse<User & { sessionID?: string }>>(
+				`${useMainApiBase()}inicontent/auth/current`,
+				{
+					credentials: "include",
+					method: "POST",
+					body: {},
+					params: {
+						[`${database.value.slug}_sid`]: sessionID.value,
+					},
+				},
+			);
+			if (!response.result?.id) return false;
+			if (
+				response.result.sessionID &&
+				response.result.sessionID !== sessionID.value
+			)
+				sessionID.value = response.result.sessionID;
+			return true;
+		} catch {
+			return true;
+		}
+	};
+
+	const redirectToAuthForCheckout = async (
+		hadSession: boolean,
+		databaseGb: number,
+		assetGb: number,
+	) => {
+		const authPath =
+			database.value?.slug === "inicontent"
+				? "/auth"
+				: `/${database.value?.slug}/auth`;
+		const redirectTo = `/pricing?checkout=1&databaseStorage=${encodeURIComponent(String(databaseGb))}&assetStorage=${encodeURIComponent(String(assetGb))}`;
+		// Someone who already had an account/session goes to Signin; only a
+		// first-time visitor with no session goes to Signup.
+		const tab = hadSession ? "signin" : "signup";
+		await navigateTo(
+			`${authPath}?tab=${tab}&redirectTo=${encodeURIComponent(redirectTo)}`,
+		);
+	};
+
 	const createCheckoutSession = async (
 		databaseGb: number = selectedDatabaseStorage.value,
 		assetGb: number = selectedAssetStorage.value,
@@ -189,6 +242,12 @@ export const useSubscription = () => {
 		error.value = null;
 
 		try {
+			const hadSession = Boolean(sessionID.value);
+			if (hadSession && !(await refreshSessionBeforeCheckout())) {
+				await redirectToAuthForCheckout(true, databaseGb, assetGb);
+				return;
+			}
+
 			const response = await $fetch<
 				apiResponse<{ url?: string; approval_url?: string }>
 			>(`${useMainApiBase()}inicontent/billing/checkout`, {
@@ -204,14 +263,7 @@ export const useSubscription = () => {
 			});
 
 			if (response?.code === "loginFirst") {
-				const authPath =
-					database.value?.slug === "inicontent"
-						? "/auth"
-						: `/${database.value?.slug}/auth`;
-				const redirectTo = `/pricing?checkout=1&databaseStorage=${encodeURIComponent(String(databaseGb))}&assetStorage=${encodeURIComponent(String(assetGb))}`;
-				await navigateTo(
-					`${authPath}?tab=signup&redirectTo=${encodeURIComponent(redirectTo)}`,
-				);
+				await redirectToAuthForCheckout(hadSession, databaseGb, assetGb);
 				return;
 			}
 
@@ -295,6 +347,12 @@ export const useSubscription = () => {
 		error.value = null;
 
 		try {
+			const hadSession = Boolean(sessionID.value);
+			if (hadSession && !(await refreshSessionBeforeCheckout())) {
+				await redirectToAuthForCheckout(true, databaseGb, assetGb);
+				return;
+			}
+
 			const response = await $fetch<
 				apiResponse<{ url?: string; approval_url?: string }>
 			>(`${useMainApiBase()}inicontent/billing/upgrade`, {
@@ -308,6 +366,11 @@ export const useSubscription = () => {
 					asset_storage_gb: assetGb,
 				},
 			});
+
+			if (response?.code === "loginFirst") {
+				await redirectToAuthForCheckout(hadSession, databaseGb, assetGb);
+				return;
+			}
 
 			const result = response.result;
 			if (result?.url || result?.approval_url)
