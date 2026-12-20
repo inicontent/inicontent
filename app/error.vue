@@ -55,18 +55,24 @@ const originDenied = error?.statusMessage === "originDenied";
 // Suspense never settles, and the app stays blank (NUXT_E1005). Render those
 // standalone too — once a database is resolved, errors keep their layout.
 const database = useState<Database | undefined>("database", () => undefined);
+const offlineCase = isOffline || error?.statusMessage === "offline";
 const rendersStandalone =
-	!!error &&
-	(originDenied ||
-		isOffline ||
-		error.statusMessage === "offline" ||
-		!database.value);
+	!!error && (originDenied || offlineCase || !database.value);
 
 if (originDenied) {
 	code.value = "warning";
 	message.value = t("This {url} is not allowed", { url: "URL" });
 	useHead(() => ({ title: `${t("inicontent")} | ${message.value}` }));
-} else if (error && !rendersStandalone) {
+} else if (offlineCase) {
+	// offline branch
+	code.value = "warning";
+	message.value = t("offline");
+	// Match the app's other pages (function form — evaluated reactively and
+	// applied after the suspense-resolved mount, unlike a plain object).
+	useHead(() => ({
+		title: `${t("inicontent")} | ${t("offline")}`,
+	}));
+} else if (error) {
 	code.value = String(error.statusCode) as errorCodes;
 	switch (error.statusCode) {
 		case 404:
@@ -84,18 +90,9 @@ if (originDenied) {
 			console.error(error);
 			break;
 	}
-} else if (!error) {
+} else {
 	code.value = "error";
 	message.value = t("internalServerError");
-} else {
-	// offline branch
-	code.value = "warning";
-	message.value = t("offline");
-	// Match the app's other pages (function form — evaluated reactively and
-	// applied after the suspense-resolved mount, unlike a plain object).
-	useHead(() => ({
-		title: `${t("inicontent")} | ${t("offline")}`,
-	}));
 }
 
 // Pages that run inside the "table" layout (with the sidebar menu) are
