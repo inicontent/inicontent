@@ -889,6 +889,7 @@ export default {
 		actions: "Actions",
 		accessDenied: "Access denied",
 		backToAdmin: "Back to admin",
+		checkoutFailed: "Checkout failed. Please try again.",
 		errorDomainHint: "This address is not allowed to open Inicontent here. Open the app from its own domain instead.",
 		errorOfflineHint: "Check your internet connection, then try again. Anything you already saved on this device is still here.",
 		errorRegionHint: "This link may be outdated, or the region may be temporarily unavailable. Try again in a moment, or return home.",

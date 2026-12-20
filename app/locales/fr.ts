@@ -668,6 +668,7 @@ export default {
 		// Flows
 		accessDenied: "Accès refusé",
 		backToAdmin: "Retour à l'administration",
+		checkoutFailed: "Le paiement a échoué. Veuillez réessayer.",
 		errorDomainHint: "Cette adresse n'est pas autorisée à ouvrir Inicontent ici. Ouvrez l'application depuis son propre domaine.",
 		errorOfflineHint: "Vérifiez votre connexion internet, puis réessayez. Tout ce que vous avez déjà enregistré sur cet appareil est toujours là.",
 		errorRegionHint: "Ce lien est peut-être obsolète, ou la région est temporairement indisponible. Réessayez dans un instant, ou retournez à l'accueil.",
