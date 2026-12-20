@@ -1558,14 +1558,6 @@ function onEnd(evt: DraggableEvent) {
 </style>
 
 <style scoped>
-.rtl .Editor {
-	padding-right: 64px;
-}
-
-.ltr .Editor {
-	padding-left: 64px;
-}
-
 .segments-card {
 	margin-top: 12px;
 }

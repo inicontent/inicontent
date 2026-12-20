@@ -1273,14 +1273,6 @@ async function sendTest() {
 </style>
 
 <style scoped>
-.rtl .Editor {
-	padding-right: 64px;
-}
-
-.ltr .Editor {
-	padding-left: 64px;
-}
-
 .EditorDrawer {
 	z-index: 999;
 	position: absolute;
