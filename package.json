@@ -1,6 +1,6 @@
 {
 	"name": "inicontent",
-	"version": "2.2.16",
+	"version": "2.2.17",
 	"license": "Apache-2.0",
 	"type": "module",
 	"main": "./nuxt.config.ts",

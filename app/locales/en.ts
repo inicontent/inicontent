@@ -888,6 +888,7 @@ export default {
 		createdAt: "Created at",
 		actions: "Actions",
 		accessDenied: "Access denied",
+		backToAdmin: "Back to admin",
 		playgroundAssetTooLarge: "Demo files are limited to 5 MB each",
 		playgroundAssetTypeNotAllowed: "This file type is not allowed in the demo (images and PDF only)",
 		playgroundAssetQuotaExceeded: "Demo storage limit reached (25 files / 25 MB) — delete a file or start a new demo",
