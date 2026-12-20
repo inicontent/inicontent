@@ -144,6 +144,16 @@ const brandThemeOverrides = {
 	},
 };
 
+// This component can render before loadTranslations() has merged the
+// active locale (initial-navigation failures), in which case t() returns
+// the key itself (humanized). Fall back to the English copy for hints so
+// the page never shows raw keys; once translations load, t() wins.
+function tr(key: string, fallback: string): string {
+	const value = t(key);
+	const normalized = value?.toLowerCase().replace(/[^a-z0-9]/g, "");
+	return !value || normalized === key.toLowerCase() ? fallback : value;
+}
+
 // Region failures already carry a complete message (raw i18n key from the
 // SaaS domain middleware, or pre-translated text from region.global.ts) —
 // appending "Not Found" to them produced "Region not found Not Found".
@@ -158,12 +168,18 @@ const REGION_ERROR_KEYS = [
 if (originDenied) {
 	code.value = "warning";
 	message.value = t("This {url} is not allowed", { url: "URL" });
-	hint.value = t("errorDomainHint");
+	hint.value = tr(
+		"errorDomainHint",
+		"This address is not allowed to open Inicontent here. Open the app from its own domain instead.",
+	);
 } else if (offlineCase) {
 	// offline branch
 	code.value = "warning";
 	message.value = t("offline");
-	hint.value = t("errorOfflineHint");
+	hint.value = tr(
+		"errorOfflineHint",
+		"Check your internet connection, then try again. Anything you already saved on this device is still here.",
+	);
 } else if (error) {
 	code.value = String(error.statusCode) as errorCodes;
 	switch (error.statusCode) {
@@ -172,30 +188,48 @@ if (originDenied) {
 			const statusKey = error.statusMessage ?? "";
 			if (REGION_ERROR_KEYS.includes(statusKey)) {
 				message.value = t(statusKey);
-				hint.value = t("errorRegionHint");
+				hint.value = tr(
+					"errorRegionHint",
+					"This link may be outdated, or the region may be temporarily unavailable. Try again in a moment, or return home.",
+				);
 			} else if (["database", "table", "item"].includes(statusKey)) {
 				message.value = `${t(statusKey)} ${t("notFound")}`;
-				hint.value = t("errorNotFoundHint");
+				hint.value = tr(
+					"errorNotFoundHint",
+					"This page does not exist. Check the address for typos, or use the buttons below to get back.",
+				);
 			} else if (statusKey && statusKey !== "Not Found") {
 				// Already-localized text (e.g. region.global.ts throws the
 				// translated region message as the statusMessage).
 				message.value = statusKey;
-				hint.value = t("errorRegionHint");
+				hint.value = tr(
+					"errorRegionHint",
+					"This link may be outdated, or the region may be temporarily unavailable. Try again in a moment, or return home.",
+				);
 			} else {
 				message.value = t("notFound");
-				hint.value = t("errorNotFoundHint");
+				hint.value = tr(
+					"errorNotFoundHint",
+					"This page does not exist. Check the address for typos, or use the buttons below to get back.",
+				);
 			}
 			break;
 		}
 		case 403:
 			code.value = "warning";
 			message.value = t("accessDenied");
-			hint.value = t("errorAccessHint");
+			hint.value = tr(
+				"errorAccessHint",
+				"You do not have permission to view this page. Sign in with an account that has access, or return home.",
+			);
 			break;
 		default:
 			code.value = "error";
 			message.value = t("internalServerError");
-			hint.value = t("errorGenericHint");
+			hint.value = tr(
+				"errorGenericHint",
+				"Something went wrong on our side. Please try again in a moment — if it keeps happening, contact support.",
+			);
 			console.clear();
 			console.error(error);
 			break;
@@ -203,7 +237,10 @@ if (originDenied) {
 } else {
 	code.value = "error";
 	message.value = t("internalServerError");
-	hint.value = t("errorGenericHint");
+	hint.value = tr(
+		"errorGenericHint",
+		"Something went wrong on our side. Please try again in a moment — if it keeps happening, contact support.",
+	);
 }
 
 // Every error page carries the brand identity in the tab title, matching
