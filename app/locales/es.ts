@@ -662,6 +662,10 @@ export default {
 
 		// Flows
 		accessDenied: "Acceso denegado",
+		playgroundAssetTooLarge: "Los archivos de la demo están limitados a 5 MB cada uno",
+		playgroundAssetTypeNotAllowed: "Este tipo de archivo no está permitido en la demo (solo imágenes y PDF)",
+		playgroundAssetQuotaExceeded: "Límite de almacenamiento de la demo alcanzado (25 archivos / 25 MB) — elimina un archivo o inicia una demo nueva",
+		playgroundAssetImportDisabled: "La importación de archivos por URL está desactivada en la demo — sube los archivos directamente",
 		throwError: "Error",
 		if: "Si",
 		or: "O",
