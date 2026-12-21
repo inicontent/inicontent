@@ -407,10 +407,10 @@ export const useSubscription = () => {
 				}
 				if (typeof Paddle.Initialize !== "function")
 					throw new Error(t("checkoutFailed"));
-				Paddle.Initialize({
-					token: paddleClientToken.value,
-					settings: { displayMode: "overlay", successUrl: billingUrl },
-				});
+				// NOTE: this Paddle.js build rejects a `settings` option on
+				// Initialize ("Unknown option parameter 'settings'") — checkout
+				// settings belong on Checkout.open() below.
+				Paddle.Initialize({ token: paddleClientToken.value });
 				try {
 					Paddle.Checkout.addEventListener("checkout.completed", async () => {
 						for (let attempt = 0; attempt < 3; attempt++) {
