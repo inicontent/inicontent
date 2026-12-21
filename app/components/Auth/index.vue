@@ -49,6 +49,7 @@
 	<NModal
 		v-model:show="showPasskeyEnrollment"
 		@esc="onPasskeyEnrollmentClose"
+		:closable="!passkeyEnrollmentForced"
 		:mask-closable="!passkeyEnrollmentForced"
 		preset="card"
 		:title="t('passkey.enrollmentTitle')"
@@ -234,10 +235,19 @@ function skipPasskeyEnrollment() {
 
 function onPasskeyEnrollmentClose() {
 	// A server-mandated enrollment (passkeyRequired role) cannot be dismissed:
-	// the user must register a passkey before the session is usable.
-	if (passkeyEnrollmentForced.value) return;
+	// the user must register a passkey before the session is usable. Returning
+	// false tells Naive's Modal not to close on Escape.
+	if (passkeyEnrollmentForced.value) return false;
 	skipPasskeyEnrollment();
 }
+
+// Backdrop/X clicks only toggle v-model:show (@esc covers the Escape key
+// alone). Without this, closing the modal that way hid it while the
+// enrollment promise stayed pending — handleSuccessfulLogin never resumed
+// and login hung on an infinite spinner instead of redirecting.
+watch(showPasskeyEnrollment, (visible) => {
+	if (!visible) void finishPasskeyEnrollment();
+});
 
 async function registerPasskeyAfterLogin() {
 	if (Loading.value.PasskeyRegistration === true) return;
