@@ -258,8 +258,11 @@
 			</NCard>
 		</NLayoutSider>
 		<NLayoutContent class="Editor" position="absolute">
+			<!-- Drag-to-reorder is disabled on purpose: blocks move only via the
+				blue move-menu button (accidental drags while scrolling/selecting
+				were reordering sections unintentionally, especially on touch). -->
 			<VueDraggable v-if="modelValue.content && modelValue.content.length" class="builderContents" :class="{ currentlyEditing: !isMenuCollapsed }"
-				v-model="modelValue.content" group="content" :itemKey="'id'" :disabled="isTranslationMode" @end="onEnd">
+				v-model="modelValue.content" group="content" :itemKey="'id'" disabled @end="onEnd">
 				<template v-for="(element,index) in modelValue.content">
 					<div class="parentElement" v-if="element.name"
 						:class="{ currentElement: currentElementIndex === index }"
