@@ -29,6 +29,7 @@ async function isDatabaseOriginDenied(databaseUrl: string): Promise<boolean> {
 
 export default defineNuxtRouteMiddleware(async (to) => {
 	const database = useState<Database>("database");
+	const metaSid = useState<string>("database-meta-sid", () => "");
 	const config = useRuntimeConfig();
 	const currentDatabaseSlug = String(
 		config.public.database === "inicontent"
@@ -58,7 +59,11 @@ export default defineNuxtRouteMiddleware(async (to) => {
 		clearNuxtState([...REGIONAL_STATE_KEYS]);
 	}
 
-	if (!database.value) {
+	// The meta payload embeds per-session allowedMethods, so it must be
+	// refetched whenever the signed-in identity changes (e.g. login right
+	// after an unauthenticated first load) — otherwise the UI keeps the
+	// read-only methods of the anonymous fetch until a hard reload.
+	if (!database.value || metaSid.value !== (sessionID.value || "")) {
 		const databaseUrl = `${useApiBase(currentDatabaseSlug)}inicontent/databases/${encodeURIComponent(currentDatabaseSlug)}`;
 		try {
 			database.value = (
@@ -68,11 +73,14 @@ export default defineNuxtRouteMiddleware(async (to) => {
 					query,
 				})
 			).result;
+			metaSid.value = sessionID.value || "";
 			// Persist a local copy of the database config so the app can still
 			// boot offline from local storage even when the service worker's
 			// config cache is missing or evicted. PHI databases are excluded
-			// inside the helper.
-			if (useLegacyCache)
+			// inside the helper. Never persist the unauthenticated payload:
+			// its read-only allowedMethods would resurrect as a phantom
+			// logged-out state on the next offline boot.
+			if (useLegacyCache && sessionID.value)
 				saveDatabaseConfigLocally(currentDatabaseSlug, database.value);
 		} catch (error) {
 			const unavailable = isNetworkError(error) || isJunkResponse(error);

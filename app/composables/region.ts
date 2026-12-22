@@ -51,6 +51,7 @@ export const REGION_QUERY_PARAM = "region";
  */
 export const REGIONAL_STATE_KEYS = [
 	"database",
+	"database-meta-sid",
 	"user",
 	"table",
 	"translations",
