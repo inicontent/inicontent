@@ -281,7 +281,12 @@ const layoutName = computed(() => {
 	font-family:
 		system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
 		sans-serif;
+	/* No global reset has loaded on this standalone path, so the defaults
+	   are content-box: width:min(560px,100%) plus the card's padding then
+	   overflowed a phone viewport by exactly that padding. */
+	box-sizing: border-box;
 	min-height: 100vh;
+	min-height: 100dvh;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -298,6 +303,7 @@ const layoutName = computed(() => {
 }
 
 .error-card {
+	box-sizing: border-box;
 	width: min(560px, 100%);
 	background: #ffffff;
 	border: 1px solid rgba(234, 88, 12, 0.16);
@@ -346,17 +352,22 @@ const layoutName = computed(() => {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
+	/* Long database names must shrink/wrap inside the header instead of
+	   pushing it past the card edge on narrow screens. */
+	min-width: 0;
 	line-height: 1.15;
 }
 
 .error-brand-name {
 	font-weight: 750;
 	font-size: 1.2rem;
+	overflow-wrap: anywhere;
 }
 
 .error-brand-slug {
 	font-size: 0.82rem;
 	opacity: 0.6;
+	overflow-wrap: anywhere;
 }
 
 .error-result :deep(.n-result-icon svg) {
@@ -374,5 +385,47 @@ const layoutName = computed(() => {
 	font-size: 0.82rem;
 	margin: 14px 0 0;
 	letter-spacing: 0.08em;
+}
+
+@media (max-width: 560px) {
+	.standalone-error {
+		padding: 16px;
+	}
+
+	.error-card {
+		padding: 26px 20px 22px;
+		border-radius: 16px;
+	}
+
+	.error-brand-icon,
+	.error-brand-mark {
+		width: 32px;
+		height: 32px;
+	}
+
+	.error-brand-name {
+		font-size: 1.05rem;
+	}
+
+	.error-result :deep(.n-result-icon svg) {
+		width: 56px;
+		height: 56px;
+	}
+
+	.error-result :deep(.n-result-header .n-result-title) {
+		font-size: 1.35rem;
+		line-height: 1.2;
+	}
+
+	/* Home + Back to admin side by side overflow a phone card; stack them
+	   full-width (NFlex sets direction inline, hence !important). */
+	.error-result :deep(.n-flex) {
+		flex-direction: column !important;
+		align-items: stretch !important;
+	}
+
+	.error-result :deep(.n-button) {
+		width: 100%;
+	}
 }
 </style>
