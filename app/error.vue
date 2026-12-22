@@ -425,6 +425,9 @@ const layoutName = computed(() => {
 	}
 
 	.error-result :deep(.n-button) {
+		/* Buttons are content-box on this reset-less path too: width:100%
+		   plus their horizontal padding overflowed the card by ~15px. */
+		box-sizing: border-box;
 		width: 100%;
 	}
 }
