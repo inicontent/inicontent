@@ -1,5 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
-<title id="title">Inicontent: organize, create, extend</title><desc id="desc">Conceptual feature illustration of database management, page and email composition, and integration as a Nuxt layer. Not an application screenshot.</desc>
-<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0a1323"/><stop offset="1" stop-color="#162d3a"/></linearGradient><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6" fill="none" stroke="#6ce5b2" stroke-width="1.5"/></marker></defs>
-<rect width="1200" height="620" rx="24" fill="url(#bg)"/>
-<g font-family="Arial, Helvetica, sans-serif"><text x="52" y="58" font-size="17" fill="#6ce5b2" font-weight="700">INICONTENT  /  CMS + NUXT LAYER</text><text x="52" y="120" font-size="44" fill="#fff" font-weight="700">Make room for your next idea.</text><text x="52" y="164" font-size="23" fill="#aebed2" font-weight="400">Manage your data. Compose pages. Build on Nuxt.</text><rect x="52" y="211" width="354" height="326" rx="16" fill="#152238" stroke="#2b3c55"/><text x="76" y="249" font-size="17" fill="#6ce5b2" font-weight="700">01</text><text x="76" y="287" font-size="28" fill="#fff" font-weight="700">Organize</text><text x="76" y="319" font-size="18" fill="#aebed2" font-weight="400">Databases, tables &amp; assets</text><rect x="76" y="343" width="306" height="41" rx="16" fill="#0b1728" stroke="#2b3c55"/><text x="95" y="370" font-size="17" fill="#dbe6f4" font-weight="400">Articles</text><text x="336" y="370" font-size="19" fill="#6ce5b2" font-weight="400">↗</text><rect x="76" y="395" width="306" height="41" rx="16" fill="#0b1728" stroke="#2b3c55"/><text x="95" y="422" font-size="17" fill="#dbe6f4" font-weight="400">Products</text><text x="336" y="422" font-size="19" fill="#6ce5b2" font-weight="400">↗</text><rect x="76" y="447" width="306" height="41" rx="16" fill="#0b1728" stroke="#2b3c55"/><text x="95" y="474" font-size="17" fill="#dbe6f4" font-weight="400">Media</text><text x="336" y="474" font-size="19" fill="#6ce5b2" font-weight="400">↗</text><rect x="423" y="211" width="354" height="326" rx="16" fill="#152238" stroke="#2b3c55"/><text x="447" y="249" font-size="17" fill="#6ce5b2" font-weight="700">02</text><text x="447" y="287" font-size="28" fill="#fff" font-weight="700">Create</text><text x="447" y="319" font-size="18" fill="#aebed2" font-weight="400">Page &amp; email builder</text><rect x="447" y="343" width="306" height="160" rx="16" fill="#0b1728" stroke="#2b3c55"/><rect x="461" y="357" width="278" height="19" rx="5" fill="#293e5a" stroke="#2b3c55"/><rect x="461" y="390" width="170" height="45" rx="6" fill="#315864" stroke="#2b3c55"/><rect x="645" y="390" width="94" height="45" rx="6" fill="#6386a0" stroke="#2b3c55"/><rect x="461" y="449" width="278" height="40" rx="6" fill="#24384f" stroke="#2b3c55"/><rect x="794" y="211" width="354" height="326" rx="16" fill="#152238" stroke="#2b3c55"/><text x="818" y="249" font-size="17" fill="#6ce5b2" font-weight="700">03</text><text x="818" y="287" font-size="28" fill="#fff" font-weight="700">Extend</text><text x="818" y="319" font-size="18" fill="#aebed2" font-weight="400">Your app. Your components.</text><rect x="818" y="343" width="306" height="160" rx="16" fill="#0b1728" stroke="#2b3c55"/><text x="833" y="372" font-family="monospace" font-size="17" fill="#c5d5ed">defineNuxtConfig({</text><text x="833" y="397" font-family="monospace" font-size="17" fill="#c5d5ed">  extends: [</text><text x="833" y="422" font-family="monospace" font-size="17" fill="#c5d5ed">    &quot;inicontent&quot;</text><text x="833" y="447" font-family="monospace" font-size="17" fill="#c5d5ed">  ]</text><text x="833" y="472" font-family="monospace" font-size="17" fill="#c5d5ed">})</text><text x="52" y="580" font-size="16" fill="#aebed2" font-weight="400">FEATURE ILLUSTRATION  •  Conceptual overview, not an application screenshot.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="578" viewBox="0 0 1200 578" role="img" aria-labelledby="title desc">
+<title id="title">Inicontent CMS</title>
+<desc id="desc">Conceptual illustration of content tables, reusable page and email composition, and Nuxt layer integration.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#181512"/><stop offset="1" stop-color="#282019"/></linearGradient></defs>
+<rect x="0" y="0" width="1200" height="578" rx="24" fill="url(#bg)" stroke="none"/>
+<rect x="40" y="40" width="8" height="78" rx="4" fill="#FF9800" stroke="none"/>
+<text x="62" y="59" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#FF9800">INICONTENT CMS</text>
+<text x="62" y="105" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" text-anchor="start" fill="#F7F3EB">From structured data to digital experiences</text>
+<text x="62" y="139" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#BEB7AD">Manage your content, design pages and emails, and extend with Nuxt.</text>
+<rect x="40" y="183" width="352" height="326" rx="16" fill="#25211D" stroke="#4B4033"/>
+<text x="60" y="465" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#F7F3EB">Manage data</text>
+<text x="60" y="490" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#BEB7AD">Databases, tables &amp; assets</text>
+<rect x="424" y="183" width="352" height="326" rx="16" fill="#25211D" stroke="#4B4033"/>
+<text x="444" y="465" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#F7F3EB">Build experiences</text>
+<text x="444" y="490" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#BEB7AD">Reusable page &amp; email blocks</text>
+<rect x="808" y="183" width="352" height="326" rx="16" fill="#25211D" stroke="#4B4033"/>
+<text x="828" y="465" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#F7F3EB">Extend with Nuxt</text>
+<text x="828" y="490" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#BEB7AD">Custom routes &amp; components</text>
+<rect x="60" y="203" width="312" height="230" rx="12" fill="#181512" stroke="#4B4033"/>
+<text x="78" y="233" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#FF9800">CONTENT</text>
+<path d="M60 249L372 249" stroke="#4B4033" stroke-width="1" stroke-linecap="round"/>
+<text x="78" y="271" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#BEB7AD">Table</text>
+<text x="346" y="271" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="end" fill="#BEB7AD">Rows</text>
+<rect x="74" y="284" width="284" height="37" rx="6" fill="#36281A" stroke="#996121"/>
+<rect x="84" y="294" width="16" height="16" rx="3" fill="#FF9800" stroke="none"/>
+<text x="110" y="308" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#F7F3EB">Articles</text>
+<text x="346" y="308" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="end" fill="#BEB7AD">128</text>
+<rect x="74" y="327" width="284" height="37" rx="6" fill="#25211D" stroke="#4B4033"/>
+<rect x="84" y="337" width="16" height="16" rx="3" fill="#5D5143" stroke="none"/>
+<text x="110" y="351" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#F7F3EB">Products</text>
+<text x="346" y="351" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="end" fill="#BEB7AD">64</text>
+<rect x="74" y="370" width="284" height="37" rx="6" fill="#25211D" stroke="#4B4033"/>
+<rect x="84" y="380" width="16" height="16" rx="3" fill="#5D5143" stroke="none"/>
+<text x="110" y="394" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#F7F3EB">Media</text>
+<text x="346" y="394" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" text-anchor="end" fill="#BEB7AD">256</text>
+<rect x="444" y="203" width="312" height="230" rx="12" fill="#181512" stroke="#4B4033"/>
+<text x="459" y="232" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#FF9800">PAGE BUILDER</text>
+<path d="M444 249L756 249" stroke="#4B4033" stroke-width="1" stroke-linecap="round"/>
+<rect x="454" y="260" width="57" height="164" rx="6" fill="#25211D" stroke="#4B4033"/>
+<rect x="520" y="260" width="226" height="164" rx="6" fill="#F5EBDD" stroke="none"/>
+<rect x="463" y="269" width="39" height="21" rx="3" fill="#69421A" stroke="none"/>
+<rect x="463" y="299" width="39" height="21" rx="3" fill="#453C34" stroke="none"/>
+<rect x="463" y="329" width="39" height="21" rx="3" fill="#453C34" stroke="none"/>
+<rect x="463" y="359" width="39" height="21" rx="3" fill="#453C34" stroke="none"/>
+<rect x="531" y="272" width="204" height="55" rx="5" fill="#FFE3B0" stroke="none"/>
+<rect x="540" y="282" width="94" height="8" rx="3" fill="#61482F" stroke="none"/>
+<rect x="540" y="297" width="70" height="5" rx="2" fill="#88715A" stroke="none"/>
+<rect x="540" y="307" width="38" height="10" rx="3" fill="#FF9800" stroke="none"/>
+<rect x="658" y="281" width="68" height="36" rx="5" fill="#D28B2D" stroke="none"/>
+<rect x="531" y="337" width="96" height="50" rx="4" fill="#E7D6BE" stroke="none"/>
+<rect x="639" y="337" width="96" height="50" rx="4" fill="#E7D6BE" stroke="none"/>
+<rect x="531" y="397" width="204" height="16" rx="3" fill="#E7D6BE" stroke="none"/>
+<rect x="828" y="203" width="312" height="230" rx="12" fill="#181512" stroke="#4B4033"/>
+<text x="844" y="232" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="600" text-anchor="start" fill="#BEB7AD">nuxt.config.ts</text>
+<path d="M828 249L1140 249" stroke="#4B4033" stroke-width="1" stroke-linecap="round"/>
+<text x="845" y="273" font-family="monospace" font-size="13" font-weight="400" text-anchor="start" fill="#938A7E">1</text>
+<text x="869" y="273" font-family="monospace" font-size="16" font-weight="400" text-anchor="start" fill="#BEB7AD">export default </text>
+<text x="845" y="297" font-family="monospace" font-size="13" font-weight="400" text-anchor="start" fill="#938A7E">2</text>
+<text x="869" y="297" font-family="monospace" font-size="16" font-weight="400" text-anchor="start" fill="#F7F3EB">defineNuxtConfig({</text>
+<text x="845" y="321" font-family="monospace" font-size="13" font-weight="400" text-anchor="start" fill="#938A7E">3</text>
+<text x="869" y="321" font-family="monospace" font-size="16" font-weight="400" text-anchor="start" fill="#F7F3EB">  extends: [</text>
+<text x="845" y="345" font-family="monospace" font-size="13" font-weight="400" text-anchor="start" fill="#938A7E">4</text>
+<text x="869" y="345" font-family="monospace" font-size="16" font-weight="400" text-anchor="start" fill="#FF9800">    "inicontent"</text>
+<text x="845" y="369" font-family="monospace" font-size="13" font-weight="400" text-anchor="start" fill="#938A7E">5</text>
+<text x="869" y="369" font-family="monospace" font-size="16" font-weight="400" text-anchor="start" fill="#F7F3EB">  ]</text>
+<text x="845" y="393" font-family="monospace" font-size="13" font-weight="400" text-anchor="start" fill="#938A7E">6</text>
+<text x="869" y="393" font-family="monospace" font-size="16" font-weight="400" text-anchor="start" fill="#F7F3EB">})</text>
+<text x="40" y="550" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#BEB7AD">Conceptual feature illustration</text>
+</svg>
