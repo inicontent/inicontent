@@ -178,9 +178,9 @@ const ext = computed(() => {
 	const clean = url.split(/[?#]/)[0] ?? "";
 	const last = clean.split("/").pop() ?? "";
 	const dot = last.lastIndexOf(".");
-	if (dot < 0) return undefined;
+	if (dot < 0) return "";
 	const inferred = last.slice(dot + 1).toLowerCase();
-	return /^[a-z0-9]+$/.test(inferred) ? inferred : undefined;
+	return /^[a-z0-9]+$/.test(inferred) ? inferred : "";
 });
 
 function assetKeyValue(asset: Asset): string {
@@ -203,7 +203,7 @@ function thumbnailCacheKey(
 }
 
 async function generateVideoThumb(timeSec = 0.5) {
-	if (!videoExtensions.includes(ext)) return;
+	if (!videoExtensions.includes(ext.value)) return;
 	const key = assetKeyValue(asset);
 	if (videoThumbs[key] !== undefined) return videoThumbs[key];
 
@@ -387,7 +387,7 @@ async function generateVideoThumb(timeSec = 0.5) {
 }
 
 async function generatePdfThumb() {
-	if (ext !== "pdf") return;
+	if (ext.value !== "pdf") return;
 	const key = assetKeyValue(asset);
 	if (pdfThumbs[key] !== undefined) return pdfThumbs[key];
 
@@ -514,7 +514,8 @@ async function generatePdfThumb() {
 }
 
 async function generateDocThumb() {
-	if (!officeExtensions.includes(ext)) return;
+	const extension = ext.value;
+	if (!officeExtensions.includes(extension)) return;
 	const key = assetKeyValue(asset);
 	if (docThumbs[key] !== undefined) return docThumbs[key];
 
@@ -528,7 +529,7 @@ async function generateDocThumb() {
 			return cached;
 		}
 
-		const dataUrl = await generateDocumentThumbnail(asset);
+		const dataUrl = await generateDocumentThumbnail({ ...asset, extension });
 		docThumbs[key] = dataUrl;
 		return dataUrl;
 	} catch (error) {
@@ -617,9 +618,9 @@ const renderToolbar: (
 const { currentPreviewAsset, openPreview } = useAssetPreview();
 const requiresPreviewDownloadShortcut = computed(
 	() =>
-		ext === "pdf" ||
-		videoExtensions.includes(ext) ||
-		officeExtensions.includes(ext),
+		ext.value === "pdf" ||
+		videoExtensions.includes(ext.value) ||
+		officeExtensions.includes(ext.value),
 );
 const isPreviewingCurrentAsset = computed(() => {
 	const previewAsset = currentPreviewAsset.value;
@@ -650,22 +651,22 @@ function handleAssetClick(event: MouseEvent) {
 		return window.open(asset.publicURL as string, "_blank");
 	}
 
-	if (imageExtensions.includes(ext)) {
+	if (imageExtensions.includes(ext.value)) {
 		openPreview(asset, { assets: previewAssets });
 		return;
 	}
 
-	if (useSharedPreview || ext === "pdf") {
+	if (useSharedPreview || ext.value === "pdf") {
 		openPreview(asset, { assets: previewAssets });
 		return;
 	}
 
-	if (videoExtensions.includes(ext)) {
+	if (videoExtensions.includes(ext.value)) {
 		openPreview(asset, { assets: previewAssets });
 		return;
 	}
 
-	if (officeExtensions.includes(ext)) {
+	if (officeExtensions.includes(ext.value)) {
 		openPreview(asset, { assets: previewAssets });
 		return;
 	}
