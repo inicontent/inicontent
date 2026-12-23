@@ -28,9 +28,13 @@ jobs:
           if [[ "$base" == "0000000000000000000000000000000000000000" ]]; then
             base="$(git rev-parse HEAD~1 2>/dev/null || echo HEAD)"
           fi
-          # biome exits 1 when nothing changed -- skip instead of failing.
-          if ! git diff --quiet "$base" HEAD; then
+          # biome exits 1 when nothing changed -- and also when the only
+          # changed files are ones it does not process (e.g. workflows) --
+          # skip instead of failing in both cases.
+          if git diff --quiet "$base" HEAD; then
+            echo "No changed files; skipping biome."
+          elif git diff --name-only "$base" HEAD | grep -qE '\.(js|mjs|cjs|ts|mts|cts|tsx|jsx|json|jsonc|css|vue|svelte|astro)$'; then
             biome ci --changed --since="$base"
           else
-            echo "No changed files; skipping biome."
+            echo "No Biome-supported files changed; skipping biome."
           fi
