@@ -1,0 +1,35 @@
+name: Publish to npm
+
+# Publishes the exact version in package.json via npm Trusted Publishing
+# (OIDC): no stored token and no one-time password. The package must have
+# this workflow configured as a trusted publisher on npmjs.com
+# (inicontent → Settings → Trusted Publisher → GitHub Actions):
+#   organization: inicontent
+#   repository: inicontent
+#   workflow filename: publish.yml
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: "https://registry.npmjs.org"
+      # Trusted publishing needs npm >= 11.5.1 (and Node >= 22.14).
+      - name: Update npm
+        run: npm install -g npm@latest
+      - name: Publish package
+        run: npm publish --access public --provenance
