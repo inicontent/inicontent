@@ -42,6 +42,8 @@ let loadSubscriptionDataPromise: Promise<void> | null = null;
 
 // Paddle.js loader (loaded lazily, only when card checkout is chosen).
 let paddleJsPromise: Promise<any> | null = null;
+let paddleInitialized = false;
+let paddleCheckoutEvent: ((event: { name: string; data?: { transaction_id?: string } }) => void) | undefined;
 function loadPaddleJs(): Promise<any> {
 	if (typeof window === "undefined")
 		return Promise.reject(new Error("paddleUnavailable"));
@@ -78,6 +80,7 @@ export const useSubscription = () => {
 	const config = useRuntimeConfig();
 	const database = useState<Database>("database");
 	const sessionID = useScopedCookie<string>("sid", database.value?.slug);
+	const checkoutUser = useState<User | null>("user", () => null);
 
 	// Storage configuration
 	const selectedDatabaseStorage = useState(
@@ -227,6 +230,7 @@ export const useSubscription = () => {
 				},
 			);
 			if (!response.result?.id) return false;
+			checkoutUser.value = response.result;
 			if (
 				response.result.sessionID &&
 				response.result.sessionID !== sessionID.value
@@ -247,7 +251,7 @@ export const useSubscription = () => {
 			database.value?.slug === "inicontent"
 				? "/auth"
 				: `/${database.value?.slug}/auth`;
-		const redirectTo = `/pricing?checkout=1&databaseStorage=${encodeURIComponent(String(databaseGb))}&assetStorage=${encodeURIComponent(String(assetGb))}`;
+		const redirectTo = `/checkout?databaseStorage=${encodeURIComponent(String(databaseGb))}&assetStorage=${encodeURIComponent(String(assetGb))}`;
 		// Someone who already had an account/session goes to Signin; only a
 		// first-time visitor with no session goes to Signup.
 		const tab = hadSession ? "signin" : "signup";
@@ -319,14 +323,17 @@ export const useSubscription = () => {
 	 * land on the billing page; the webhook activates independently as a
 	 * safety net.
 	 */
-	const createPaddleCheckoutSession = async (amountCents: number) => {
+	const createPaddleCheckoutSession = async (
+		amountCents: number,
+		options?: { frameTarget: string; email?: string; locale?: string; theme?: "light" | "dark"; onError?: () => void },
+	) => {
 		loading.value = true;
 		error.value = null;
 		try {
 			const hadSession = Boolean(sessionID.value);
-			if (hadSession && !(await refreshSessionBeforeCheckout())) {
+			if (!hadSession || (!(await refreshSessionBeforeCheckout()) && !(await refreshSessionBeforeCheckout()))) {
 				await redirectToAuthForCheckout(
-					true,
+					hadSession,
 					selectedDatabaseStorage.value,
 					selectedAssetStorage.value,
 				);
@@ -351,6 +358,8 @@ export const useSubscription = () => {
 				method: "POST",
 				body: {
 					subscription: true,
+					databaseStorage: selectedDatabaseStorage.value,
+					assetStorage: selectedAssetStorage.value,
 					amountCents,
 					currency: "USD",
 					method: "card",
@@ -387,7 +396,9 @@ export const useSubscription = () => {
 				throw new Error(t("checkoutFailed"));
 			}
 
-			const billingUrl = `${origin}/admin/billing`;
+			const billingUrl = result.intentId
+				? `${origin}/checkout-confirmation?intent=${encodeURIComponent(result.intentId)}`
+				: `${origin}/admin/billing`;
 			try {
 				if (!result.externalId) throw new Error(t("checkoutFailed"));
 				const Paddle = await loadPaddleJs();
@@ -407,42 +418,47 @@ export const useSubscription = () => {
 				}
 				if (typeof Paddle.Initialize !== "function")
 					throw new Error(t("checkoutFailed"));
-				// NOTE: this Paddle.js build rejects a `settings` option on
-				// Initialize ("Unknown option parameter 'settings'") — checkout
-				// settings belong on Checkout.open() below.
-				Paddle.Initialize({ token: paddleClientToken.value });
-				try {
-					Paddle.Checkout.addEventListener("checkout.completed", async () => {
-						for (let attempt = 0; attempt < 3; attempt++) {
-							try {
-								await $fetch(
-									`${useMainApiBase()}inicontent/billing/gateway-capture`,
-									{
-										credentials: "include",
-										params: {
-											[`${database.value.slug}_sid`]: sessionID.value,
-										},
-										method: "POST",
-										body: { intentId: result.intentId },
-									},
-								);
-								break;
-							} catch {
-								await new Promise((resolve) => setTimeout(resolve, 2000));
-							}
+				paddleCheckoutEvent = async (event) => {
+					if (event.name === "checkout.error") options?.onError?.();
+					if (event.name !== "checkout.completed" || event.data?.transaction_id !== result.externalId) return;
+					for (let attempt = 0; attempt < 3; attempt++) {
+						try {
+							const capture = await $fetch<apiResponse<{ status?: string }>>(`${useMainApiBase()}inicontent/billing/gateway-capture`, {
+								credentials: "include",
+								params: { [`${database.value.slug}_sid`]: sessionID.value },
+								method: "POST",
+								body: { intentId: result.intentId },
+							});
+							if (capture.result?.status === "captured") break;
+						} catch {
+							// The signed webhook is also responsible for activation.
 						}
-					});
-				} catch {
-					// Older Paddle.js builds without addEventListener: the
-					// successUrl redirect below still lands on billing, and
-					// the webhook activates the subscription.
+						await new Promise((resolve) => setTimeout(resolve, 2000));
+					}
+				};
+				if (!paddleInitialized) {
+					Paddle.Initialize({ token: paddleClientToken.value, eventCallback: (event: { name: string; data?: { transaction_id?: string } }) => paddleCheckoutEvent?.(event) });
+					paddleInitialized = true;
 				}
 				Paddle.Checkout.open({
 					transactionId: result.externalId,
-					settings: { displayMode: "overlay", successUrl: billingUrl },
+					customer: (options?.email || (checkoutUser.value as { email?: string } | null)?.email) ? { email: options?.email || (checkoutUser.value as { email?: string } | null)?.email } : undefined,
+					settings: {
+						displayMode: options ? "inline" : "overlay",
+						variant: "one-page",
+						...(options ? {
+							frameTarget: options.frameTarget,
+							frameInitialHeight: "450",
+							frameStyle: "width: 100%; min-width: 286px; background-color: transparent; border: none;",
+							locale: options.locale,
+							theme: options.theme,
+							allowLogout: false,
+						} : {}),
+						successUrl: billingUrl,
+					},
 				});
 			} catch {
-				if (result.approvalUrl) {
+				if (!options && result.approvalUrl) {
 					window.location.href = result.approvalUrl;
 				} else {
 					throw new Error(t("checkoutFailed"));
