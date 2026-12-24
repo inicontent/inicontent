@@ -224,9 +224,7 @@ export const useSubscription = () => {
 					credentials: "include",
 					method: "POST",
 					body: {},
-					params: {
-						[`${database.value.slug}_sid`]: sessionID.value,
-					},
+					headers: { Authorization: `Bearer ${sessionID.value}` },
 				},
 			);
 			if (!response.result?.id) return false;
@@ -352,9 +350,7 @@ export const useSubscription = () => {
 				}>
 			>(`${useMainApiBase()}inicontent/billing/gateway-checkout`, {
 				credentials: "include",
-				params: {
-					[`${database.value.slug}_sid`]: sessionID.value,
-				},
+				headers: { Authorization: `Bearer ${sessionID.value}` },
 				method: "POST",
 				body: {
 					subscription: true,
@@ -425,7 +421,7 @@ export const useSubscription = () => {
 						try {
 							const capture = await $fetch<apiResponse<{ status?: string }>>(`${useMainApiBase()}inicontent/billing/gateway-capture`, {
 								credentials: "include",
-								params: { [`${database.value.slug}_sid`]: sessionID.value },
+								headers: { Authorization: `Bearer ${sessionID.value}` },
 								method: "POST",
 								body: { intentId: result.intentId },
 							});
