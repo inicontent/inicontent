@@ -43,7 +43,9 @@ let loadSubscriptionDataPromise: Promise<void> | null = null;
 // Paddle.js loader (loaded lazily, only when card checkout is chosen).
 let paddleJsPromise: Promise<any> | null = null;
 let paddleInitialized = false;
-let paddleCheckoutEvent: ((event: { name: string; data?: { transaction_id?: string } }) => void) | undefined;
+let paddleCheckoutEvent:
+	| ((event: { name: string; data?: { transaction_id?: string } }) => void)
+	| undefined;
 function loadPaddleJs(): Promise<any> {
 	if (typeof window === "undefined")
 		return Promise.reject(new Error("paddleUnavailable"));
@@ -323,13 +325,23 @@ export const useSubscription = () => {
 	 */
 	const createPaddleCheckoutSession = async (
 		amountCents: number,
-		options?: { frameTarget: string; email?: string; locale?: string; theme?: "light" | "dark"; onError?: () => void },
+		options?: {
+			frameTarget: string;
+			email?: string;
+			locale?: string;
+			theme?: "light" | "dark";
+			onError?: () => void;
+		},
 	) => {
 		loading.value = true;
 		error.value = null;
 		try {
 			const hadSession = Boolean(sessionID.value);
-			if (!hadSession || (!(await refreshSessionBeforeCheckout()) && !(await refreshSessionBeforeCheckout()))) {
+			if (
+				!hadSession ||
+				(!(await refreshSessionBeforeCheckout()) &&
+					!(await refreshSessionBeforeCheckout()))
+			) {
 				await redirectToAuthForCheckout(
 					hadSession,
 					selectedDatabaseStorage.value,
@@ -416,15 +428,22 @@ export const useSubscription = () => {
 					throw new Error(t("checkoutFailed"));
 				paddleCheckoutEvent = async (event) => {
 					if (event.name === "checkout.error") options?.onError?.();
-					if (event.name !== "checkout.completed" || event.data?.transaction_id !== result.externalId) return;
+					if (
+						event.name !== "checkout.completed" ||
+						event.data?.transaction_id !== result.externalId
+					)
+						return;
 					for (let attempt = 0; attempt < 3; attempt++) {
 						try {
-							const capture = await $fetch<apiResponse<{ status?: string }>>(`${useMainApiBase()}inicontent/billing/gateway-capture`, {
-								credentials: "include",
-								headers: { Authorization: `Bearer ${sessionID.value}` },
-								method: "POST",
-								body: { intentId: result.intentId },
-							});
+							const capture = await $fetch<apiResponse<{ status?: string }>>(
+								`${useMainApiBase()}inicontent/billing/gateway-capture`,
+								{
+									credentials: "include",
+									headers: { Authorization: `Bearer ${sessionID.value}` },
+									method: "POST",
+									body: { intentId: result.intentId },
+								},
+							);
 							if (capture.result?.status === "captured") break;
 						} catch {
 							// The signed webhook is also responsible for activation.
@@ -433,23 +452,40 @@ export const useSubscription = () => {
 					}
 				};
 				if (!paddleInitialized) {
-					Paddle.Initialize({ token: paddleClientToken.value, eventCallback: (event: { name: string; data?: { transaction_id?: string } }) => paddleCheckoutEvent?.(event) });
+					Paddle.Initialize({
+						token: paddleClientToken.value,
+						eventCallback: (event: {
+							name: string;
+							data?: { transaction_id?: string };
+						}) => paddleCheckoutEvent?.(event),
+					});
 					paddleInitialized = true;
 				}
 				Paddle.Checkout.open({
 					transactionId: result.externalId,
-					customer: (options?.email || (checkoutUser.value as { email?: string } | null)?.email) ? { email: options?.email || (checkoutUser.value as { email?: string } | null)?.email } : undefined,
+					customer:
+						options?.email ||
+						(checkoutUser.value as { email?: string } | null)?.email
+							? {
+									email:
+										options?.email ||
+										(checkoutUser.value as { email?: string } | null)?.email,
+								}
+							: undefined,
 					settings: {
 						displayMode: options ? "inline" : "overlay",
 						variant: "one-page",
-						...(options ? {
-							frameTarget: options.frameTarget,
-							frameInitialHeight: "450",
-							frameStyle: "width: 100%; min-width: 286px; background-color: transparent; border: none;",
-							locale: options.locale,
-							theme: options.theme,
-							allowLogout: false,
-						} : {}),
+						...(options
+							? {
+									frameTarget: options.frameTarget,
+									frameInitialHeight: "450",
+									frameStyle:
+										"width: 100%; min-width: 286px; background-color: transparent; border: none;",
+									locale: options.locale,
+									theme: options.theme,
+									allowLogout: false,
+								}
+							: {}),
 						successUrl: billingUrl,
 					},
 				});
