@@ -362,12 +362,23 @@ const layoutName = computed(() => {
 	font-weight: 750;
 	font-size: 1.2rem;
 	overflow-wrap: anywhere;
+	/* Explicit colors: inheriting the (possibly dark-mode) body color on
+	   the white card failed contrast audits. #5f6b76 is 5.4:1 on white. */
+	color: #111827;
+}
+
+.standalone-error.is-dark .error-brand-name {
+	color: #f8fafc;
 }
 
 .error-brand-slug {
 	font-size: 0.82rem;
-	opacity: 0.6;
+	color: #5f6b76;
 	overflow-wrap: anywhere;
+}
+
+.standalone-error.is-dark .error-brand-slug {
+	color: #b8bec9;
 }
 
 .error-result :deep(.n-result-icon svg) {
@@ -381,10 +392,15 @@ const layoutName = computed(() => {
 }
 
 .error-status {
-	opacity: 0.5;
+	/* Was opacity:.5 over inherited text color (~2.5:1). Solid AA gray. */
+	color: #5f6b76;
 	font-size: 0.82rem;
 	margin: 14px 0 0;
 	letter-spacing: 0.08em;
+}
+
+.standalone-error.is-dark .error-status {
+	color: #b8bec9;
 }
 
 @media (max-width: 560px) {

@@ -139,7 +139,9 @@ export default defineNuxtConfig({
 	},
 	app: {
 		head: {
-			viewport: "width=device-width, initial-scale=1, maximum-scale=1",
+			// No maximum-scale / user-scalable=no: blocking pinch zoom fails
+			// Lighthouse's meta-viewport audit and WCAG 1.4.4 (Resize text).
+			viewport: "width=device-width, initial-scale=1",
 			// The containment worker can intercept API requests before the Nuxt
 			// bundle (and its message listener) has booted. Answer its handshake
 			// inline so a reload with stale region state cannot be mistaken for a
