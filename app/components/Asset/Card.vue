@@ -786,7 +786,8 @@ const { refresh } = await useLazyFetch<apiResponse<Asset[]>>(
 			options: queryOptions,
 			where: searchString,
 			locale: Language.value,
-			[`${database.value.slug}_sid`]: sessionID.value,
+			// Ref, not .value — see Table/Views/Table.vue (frozen SID snapshot).
+			[`${database.value.slug}_sid`]: sessionID,
 		},
 		credentials: "include",
 	},
