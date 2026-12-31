@@ -25,7 +25,14 @@ export function forceLoadLazySection(id: string) {
 
 export async function scrollToSectionById(id: string) {
 	await forceLoadLazySection(id);
-	// Give Vue a tick to mount the freshly-loaded section before scrolling.
+	// The section content may be a Lazy* (async) component whose chunk is
+	// still being fetched after force-load, so the element can lag a tick
+	// (or a network round-trip) behind. Wait (bounded) for it to appear in
+	// the DOM before scrolling instead of giving up after one tick.
+	const deadline = Date.now() + 3000;
+	while (!document.getElementById(id) && Date.now() < deadline) {
+		await new Promise((resolve) => setTimeout(resolve, 16));
+	}
 	await nextTick();
 	const element = document.getElementById(id);
 	if (element) element.scrollIntoView({ behavior: "smooth", block: "start" });
