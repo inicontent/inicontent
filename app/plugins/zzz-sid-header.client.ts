@@ -58,10 +58,13 @@ export default defineNuxtPlugin((nuxtApp) => {
 		}
 	};
 
-	const currentSidForSlug = (slug: string): string | undefined =>
-		nuxtApp.runWithContext(
-			() => useScopedCookie<string>("sid", slug).value ?? undefined,
+	const currentSidForSlug = (slug: string): string | undefined => {
+		// runWithContext is typed T | Promise<T>; the cookie read is sync.
+		const value = nuxtApp.runWithContext(
+			() => useScopedCookie<string>("sid", slug).value,
 		);
+		return value instanceof Promise ? undefined : (value ?? undefined);
+	};
 
 	window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 		let effective: { input: RequestInfo | URL | Request; init?: RequestInit } =
