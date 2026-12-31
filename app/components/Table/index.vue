@@ -554,7 +554,8 @@ if (isSlotSet("default")) {
 				options,
 				where: searchString,
 				locale: Language,
-				[database.value.slug + "_sid"]: sessionID.value,
+				// Ref, not .value — see Views/Table.vue (frozen SID snapshot).
+				[database.value.slug + "_sid"]: sessionID,
 			},
 			onRequest() {
 				customViewLoading.value = true;

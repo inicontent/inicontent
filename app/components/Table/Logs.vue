@@ -172,7 +172,8 @@ const { data, execute, refresh } = await useLazyFetch<apiResponse<Log[]>>(
 				],
 			}),
 			locale: Language,
-			[`${database.value.slug}_sid`]: sessionID.value,
+			// Ref, not .value — see Views/Table.vue (frozen SID snapshot).
+			[`${database.value.slug}_sid`]: sessionID,
 		},
 		immediate: false,
 		onRequest() {

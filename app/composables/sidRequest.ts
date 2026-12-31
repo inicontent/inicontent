@@ -191,3 +191,54 @@ export function rewriteSidRequest(
 
 	return materialize(input, init, headers, target, value, delegated);
 }
+
+/**
+ * Replace a stale presented SID with the caller's current one, at the same
+ * network boundary.
+ *
+ * A session slide rotates the SID on a write response; every holder of a
+ * snapshot taken before that — a `useFetch` query object built with
+ * `sessionID.value` at setup, a header captured by a composable — keeps
+ * presenting the old SID, which the API no longer resolves, so the very
+ * next read (the list refresh after a create) comes back empty until a
+ * hard reload re-reads the cookie. The caller's current SID is
+ * authoritative for its own database's routes; auth routes manage the
+ * session themselves, and platform/delegated routes never carry the
+ * tenant bearer, so neither is touched. Returns `undefined` when there is
+ * nothing to replace.
+ */
+export function refreshAuthorizationSid(
+	input: string | URL | Request,
+	init: RequestInit | undefined,
+	base: string,
+	currentSidForSlug: (slug: string) => string | undefined,
+): SidRewrite | undefined {
+	const url = requestURL(input, base);
+	if (!url) return undefined;
+
+	const [routeDatabase, routeAction] = url.pathname.split("/").filter(Boolean);
+	if (
+		!routeDatabase ||
+		routeDatabase === "inicontent" ||
+		routeAction === "auth"
+	)
+		return undefined;
+
+	const headers = new Headers(requestHeaders(input, init));
+	const presented = headers.get("authorization");
+	if (!presented?.startsWith("Bearer ")) return undefined;
+
+	const current = currentSidForSlug(routeDatabase);
+	if (!current || presented.slice("Bearer ".length) === current)
+		return undefined;
+
+	headers.set("authorization", `Bearer ${current}`);
+	return materialize(
+		input,
+		init,
+		headers,
+		cleanPath(url, base),
+		current,
+		false,
+	);
+}

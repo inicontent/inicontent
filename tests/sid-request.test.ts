@@ -1,6 +1,9 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { rewriteSidRequest } from "../app/composables/sidRequest.ts";
+import {
+	refreshAuthorizationSid,
+	rewriteSidRequest,
+} from "../app/composables/sidRequest.ts";
 
 const BASE = "https://app.inicontent.com/dashboard";
 
@@ -225,4 +228,89 @@ test("malformed input falls through instead of throwing", () => {
 	assert.equal(rewriteSidRequest("http://", undefined, BASE), undefined);
 	assert.equal(rewriteSidRequest("::::", undefined, BASE), undefined);
 	assert.equal(rewriteSidRequest("", undefined, BASE), undefined);
+});
+
+const currentSid = (slug: string) => (slug === "chuo" ? "NEW-SID" : undefined);
+
+test("a stale presented SID is replaced with the current one on own routes", () => {
+	const rewrite = refreshAuthorizationSid(
+		"https://eu-api.inicontent.com/chuo/orders",
+		{ headers: { Authorization: "Bearer OLD-SID" } },
+		BASE,
+		currentSid,
+	);
+	assert.ok(rewrite);
+	assert.equal(rewrite.sid, "NEW-SID");
+	assert.equal(rewrite.delegated, false);
+	assert.equal(rewrite.input, "https://eu-api.inicontent.com/chuo/orders");
+	assert.equal(
+		new Headers(rewrite.init?.headers).get("authorization"),
+		"Bearer NEW-SID",
+	);
+});
+
+test("an up-to-date SID, a missing SID, and non-own routes are left alone", () => {
+	// Already current.
+	assert.equal(
+		refreshAuthorizationSid(
+			"https://eu-api.inicontent.com/chuo/orders",
+			{ headers: { Authorization: "Bearer NEW-SID" } },
+			BASE,
+			currentSid,
+		),
+		undefined,
+	);
+	// No bearer to refresh.
+	assert.equal(
+		refreshAuthorizationSid(
+			"https://eu-api.inicontent.com/chuo/orders",
+			undefined,
+			BASE,
+			currentSid,
+		),
+		undefined,
+	);
+	// No current SID known for the route's database.
+	assert.equal(
+		refreshAuthorizationSid(
+			"https://eu-api.inicontent.com/other/orders",
+			{ headers: { Authorization: "Bearer OLD-SID" } },
+			BASE,
+			currentSid,
+		),
+		undefined,
+	);
+	// Auth routes manage the session themselves.
+	assert.equal(
+		refreshAuthorizationSid(
+			"https://eu-api.inicontent.com/chuo/auth/signin",
+			{ headers: { Authorization: "Bearer OLD-SID" } },
+			BASE,
+			currentSid,
+		),
+		undefined,
+	);
+	// Platform routes never carry the tenant bearer.
+	assert.equal(
+		refreshAuthorizationSid(
+			"https://api.inicontent.com/inicontent/databases/chuo",
+			{ headers: { Authorization: "Bearer OLD-SID" } },
+			BASE,
+			currentSid,
+		),
+		undefined,
+	);
+});
+
+test("a Request object's stale bearer is replaced too", () => {
+	const request = new Request("https://eu-api.inicontent.com/chuo/orders", {
+		headers: { Authorization: "Bearer OLD-SID" },
+	});
+	const rewrite = refreshAuthorizationSid(request, undefined, BASE, currentSid);
+	assert.ok(rewrite);
+	assert.ok(rewrite.input instanceof Request);
+	assert.equal(
+		(rewrite.input as Request).headers.get("authorization"),
+		"Bearer NEW-SID",
+	);
 });

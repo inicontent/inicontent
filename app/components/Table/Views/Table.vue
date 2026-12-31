@@ -252,7 +252,11 @@ const { data: _data } = await useLazyFetch<apiResponse<Item[]>>(
 			options: queryOptions,
 			where: searchString,
 			locale: Language,
-			[`${database.value.slug}_sid`]: sessionID.value,
+			// The ref itself, not .value: a plain snapshot freezes the SID at
+			// setup, so after a create slides the session (rotation) the
+			// refreshNuxtData refetch below would still send the old SID and
+			// the table would read as empty until a hard reload.
+			[`${database.value.slug}_sid`]: sessionID,
 		},
 		onRequest() {
 			Loading.value.data = true;
